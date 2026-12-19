@@ -293,7 +293,7 @@ function renderHost(){
       <div class="mut small">وقت كل سؤال</div><select onchange="setSetting('secs',this.value)">${[10,15,20,30].map(v=>`<option value="${v}" ${H.settings.secs==v?'selected':''}>${v} ثانية</option>`).join('')}</select>
       <div class="mut small" style="margin-top:10px">أسئلة لكل لاعب</div><select onchange="setSetting('perPlayer',this.value)">${[5,10,15].map(v=>`<option value="${v}" ${H.settings.perPlayer==v?'selected':''}>${v} أسئلة</option>`).join('')}</select>
       <p class="small mut">النقاط: الإجابة الصح = 10 + الثواني الباقية (الأسرع ياخذ أكثر). يتأهل نص اللاعبين كل جولة لين يبقى اثنين في النهائي.</p>
-      <p class="small mut">بنك الأسئلة: ${QB.length} سؤال بدون تكرار.</p><p class="small mut" id="dbg" style="direction:ltr">v6 ${esc(H.err||'')}</p></div></div></div>`;
+      <p class="small mut">بنك الأسئلة: ${QB.length} سؤال بدون تكرار.</p><p class="small mut" id="dbg" style="direction:ltr">${esc(H.err||'')}</p></div></div></div>`;
   } else if(H.phase==='turnIntro'){
     const p=H.players.find(x=>x.pid===activePid());
     h+=`<div class="main"><div><div class="card center">
