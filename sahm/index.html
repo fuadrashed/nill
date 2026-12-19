@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>مسابقة سهم 🏹</title>
-<meta property="og:title" content="مسابقة سهم 🏹">
+<title>قروب سهم 🏹 مسابقة</title>
+<meta property="og:title" content="قروب سهم 🏹 ID: 1215898172">
 <meta property="og:description" content="ادخل الرابط واكتب اسمك وخلنا نشوف مين البطل">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -20,6 +20,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:lin
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .logo{font-weight:900;font-size:26px;letter-spacing:.3px}
 .logo b{color:var(--gold)}
+.gid{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.5px;direction:ltr;text-align:right}
 .pill{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--mut);white-space:nowrap}
 .pill.ok{color:#bbf7d0;background:#123322}.pill.bad{color:#fecaca;background:#3a1616}
 .card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
@@ -79,6 +80,7 @@ select{font-size:16px;padding:10px}
 <script src="q_geo.js"></script>
 <script src="q_sci.js"></script>
 <script src="q_gen.js"></script>
+<script src="q_more1.js"></script>
 <script>(function(){const seen=new Set();window.SAHM_Q=window.SAHM_Q.filter(q=>{const k=q[0].replace(/\s+/g,"");if(seen.has(k))return false;seen.add(k);return true})})();</script>
 <script>
 "use strict";
@@ -143,7 +145,7 @@ setInterval(()=>{
   b.style.width=(left/TIMER_TOTAL*100)+'%';
 },150);
 function header(status){
-  return `<div class="top"><div class="logo">🏹 مسابقة <b>سهم</b></div>${status||''}</div>`;
+  return `<div class="top"><div class="logo">🏹 قروب <b>سهم</b><div class="gid">ID: 1215898172</div></div>${status||''}</div>`;
 }
 
 // ================= HOST =================
@@ -303,7 +305,7 @@ function renderHost(){
       <div class="card center"><h3>أرسل هالرابط للقروب</h3><div class="big">${H.room}</div>
         <div class="link">${esc(link)}</div>
         <div class="ctrl"><button class="btn sec" id="cpy" onclick="copyLink()">نسخ الرابط</button>
-        <a class="btn sec" style="text-decoration:none;display:block" target="_blank" href="https://wa.me/?text=${encodeURIComponent('🏹 مسابقة سهم\nادخل واكتب اسمك:\n'+link)}">واتساب</a></div></div>
+        <a class="btn sec" style="text-decoration:none;display:block" target="_blank" href="https://wa.me/?text=${encodeURIComponent('🏹 مسابقة قروب سهم\nادخل واكتب اسمك:\n'+link)}">واتساب</a></div></div>
       <div class="card"><h3>اللاعبين (${ps.length})</h3><div class="chips">${ps.map(p=>`<span class="chip"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)}<span class="x" onclick="kick('${p.pid}')">✕</span></span>`).join('')||'<span class="mut">بانتظار اللاعبين يدخلون…</span>'}</div></div>
       <button class="btn gr" onclick="startGame()" ${ps.length<2?'disabled':''}>🚀 ابدأ المسابقة</button>
     </div><div><div class="card"><h3>الإعدادات</h3>
@@ -336,7 +338,7 @@ function renderHost(){
       <div class="ctrl"><button class="btn gr" onclick="nextRound()">${H.qualified.length===2?'🔥 ابدأ النهائي':'➡ ابدأ الجولة '+(H.round+1)}</button></div></div>`;
   } else if(H.phase==='champion'){
     const ranked=sortedRound(s);
-    h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل مسابقة سهم</div><div class="champ-name">${esc(nameOf(s,H.champion))}</div>
+    h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل قروب سهم</div><div class="champ-name">${esc(nameOf(s,H.champion))}</div>
       ${ranked.map((p,i)=>`<div class="row"><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="small mut">${p.rc} ✔</span><span class="sc">${p.rs}</span></div>`).join('')}
       <div class="ctrl"><button class="btn" onclick="resetGame()">🔁 مسابقة جديدة</button></div></div>`;
   }
@@ -436,7 +438,7 @@ function renderPlayer(){
     h+=`${S.roundPids.includes(me.pid)?`<div class="banner ${q?'ok':'no'}">${q?'✅ مبروك تأهلت!':'❌ للأسف ما تأهلت'}</div><div style="height:10px"></div>`:''}
       <div class="card"><h3>نتيجة ${roundLabel(S)}</h3>${ranked.map((p,i)=>`<div class="row ${S.qualified.includes(p.pid)?'q':'out'} ${p.pid===me.pid?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="small">${S.qualified.includes(p.pid)?'✅':'❌'}</span><span class="sc">${p.rs}</span></div>`).join('')}</div>`;
   } else if(S.phase==='champion'){
-    h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل مسابقة سهم</div><div class="champ-name">${esc(nameOf(S,S.champion))}</div>
+    h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل قروب سهم</div><div class="champ-name">${esc(nameOf(S,S.champion))}</div>
       ${S.champion===me.pid?'<div class="banner ok">أنت البطل! 🎉</div>':''}</div>`;
   }
   $app.innerHTML=h;
@@ -447,7 +449,7 @@ function renderPlayer(){
 function landing(){
   const last=localStorage.getItem('sahm_last_host');
   let h=header('')+`<div class="card center" style="max-width:520px;margin:20px auto">
-    <h2>مسابقة ثقافية لقروب سهم 🏹</h2><p class="mut">المضيف يفتح المسابقة ويرسل الرابط، وكل واحد يدخل باسمه</p>
+    <h2>المسابقة الثقافية 🏹</h2><p class="mut">المضيف يفتح المسابقة ويرسل الرابط، وكل واحد يدخل باسمه</p>
     <button class="btn" onclick="hostStart(String(1000+Math.floor(Math.random()*9000)),true)">👑 أنا المضيف — أنشئ مسابقة</button>
     ${last?`<div style="height:10px"></div><button class="btn sec" onclick="hostStart('${esc(last)}',false)">↩ ارجع لمسابقتك (كود ${esc(last)})</button>`:''}
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
