@@ -91,6 +91,7 @@ select{font-size:16px;padding:10px}
 <script src="q_more2.js"></script>
 <script src="q_more3.js"></script>
 <script>(function(){const seen=new Set();window.SAHM_Q=window.SAHM_Q.filter(q=>{const k=q[0].replace(/\s+/g,"");if(seen.has(k))return false;seen.add(k);return true})})();</script>
+<script src="spy.js"></script>
 <script>
 "use strict";
 const $app = document.getElementById('app');
@@ -396,11 +397,12 @@ function doJoin(){
 function up(obj){if(pmq&&pmq.connected)pmq.publish(TOPIC(me.room)+'/up',JSON.stringify(Object.assign({pid:me.pid,key:me.key},obj)),{qos:1})}
 function pConnect(){
   pmq=mqConnect();
-  pmq.on('connect',()=>{pStatus='wait';pmq.subscribe(TOPIC(me.room)+'/state',{qos:1});up({t:'join',name:me.name});renderPlayer()});
+  pmq.on('connect',()=>{pStatus='wait';pmq.subscribe(TOPIC(me.room)+'/state',{qos:1});pmq.subscribe(TOPIC(me.room)+'/card/'+me.key,{qos:1});up({t:'join',name:me.name});renderPlayer()});
   pmq.on('reconnect',()=>{pStatus='lost';renderPlayer()});
   pmq.on('offline',()=>{pStatus='lost';renderPlayer()});
   pmq.on('error',()=>{});
   pmq.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+    if(m&&m.t==='card'){CARD=m;if(S)renderPlayer();return}
     if(!m||m.t!=='state'||!m.s)return;
     lastStateAt=Date.now();
     const prev=S; S=m.s; S._dl=Date.now()+S.remaining;
@@ -445,6 +447,7 @@ function renderPlayer(){
     h+=`<div class="card center"><h2>${pStatus==='nohost'?'ما لقينا المسابقة':'جاري الدخول…'}</h2><p class="mut">${pStatus==='nohost'?'تأكد إن المضيف فاتح صفحة المسابقة — نحاول مرة ثانية تلقائياً':'لحظات'}</p></div>`;
     $app.innerHTML=h; return;
   }
+  if(S.mode==='spy'){h+=spyPlayerHTML();$app.innerHTML=h;spyBind();return}
   const mine=S.players.find(p=>p.pid===me.pid)||{};
   const side=boardHTML(S,me.pid);
   let note='';
@@ -484,9 +487,13 @@ function renderPlayer(){
 function landing(){
   const last=localStorage.getItem('sahm_last_host');
   let h=header('')+`<div class="card center" style="max-width:520px;margin:20px auto">
-    <h2>المسابقة الثقافية 🏹</h2><p class="mut">المضيف يفتح المسابقة ويرسل الرابط، وكل واحد يدخل باسمه</p>
+    <h2>🏹 المسابقة الثقافية</h2><p class="mut">المضيف يفتح اللعبة ويرسل الرابط، وكل واحد يدخل باسمه</p>
     <button class="btn" onclick="hostStart(String(1000+Math.floor(Math.random()*9000)),true)">👑 أنا المضيف — أنشئ مسابقة</button>
     ${last?`<div style="height:10px"></div><button class="btn sec" onclick="hostStart('${esc(last)}',false)">↩ ارجع لمسابقتك (كود ${esc(last)})</button>`:''}
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <h2>🕵️ مين الجاسوس</h2><p class="mut">كلمة سرية للكل إلا الجاسوس — تناقشوا على المايك واكشفوه</p>
+    <button class="btn" onclick="spyHostStart(String(1000+Math.floor(Math.random()*9000)),true)">🕵️ أنا المضيف — أنشئ لعبة جاسوس</button>
+    ${localStorage.getItem('spy_last_host')?`<div style="height:10px"></div><button class="btn sec" onclick="spyHostStart('${esc(localStorage.getItem('spy_last_host'))}',false)">↩ ارجع للعبة الجاسوس (كود ${esc(localStorage.getItem('spy_last_host'))})</button>`:''}
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
     <p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="4" placeholder="الكود">
     <div style="height:10px"></div><button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{4}$/.test(c))location.href='?room='+c">دخول كلاعب</button>
@@ -496,6 +503,7 @@ function landing(){
 
 if(typeof mqtt==='undefined'){ $app.innerHTML=header('')+'<div class="card center err">ما قدرنا نحمّل الصفحة كاملة، حدّث الصفحة.</div>'; }
 else if(P.get('host')) hostStart(P.get('host'),false);
+else if(P.get('spy')) spyHostStart(P.get('spy'),false);
 else if(P.get('room')) playerStart(P.get('room'));
 else landing();
 </script>
