@@ -70,10 +70,13 @@ select{font-size:16px;padding:10px}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 .small{font-size:13px}
 .err{color:#fecaca}
+.credit{position:fixed;left:12px;bottom:10px;z-index:5;font-size:12px;font-weight:700;color:#e8dcc0;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:10px;direction:rtl;pointer-events:none}
+.credit b{color:var(--gold)}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div class="credit">إنشاء وتطوير: <b>ALZAEEM</b> · 5617052</div>
 <script src="questions.js"></script>
 <script src="q_islam.js"></script>
 <script src="q_saudi.js"></script>
@@ -81,6 +84,7 @@ select{font-size:16px;padding:10px}
 <script src="q_sci.js"></script>
 <script src="q_gen.js"></script>
 <script src="q_more1.js"></script>
+<script src="q_more2.js"></script>
 <script>(function(){const seen=new Set();window.SAHM_Q=window.SAHM_Q.filter(q=>{const k=q[0].replace(/\s+/g,"");if(seen.has(k))return false;seen.add(k);return true})})();</script>
 <script>
 "use strict";
@@ -145,7 +149,7 @@ setInterval(()=>{
   b.style.width=(left/TIMER_TOTAL*100)+'%';
 },150);
 function header(status){
-  return `<div class="top"><div class="logo">🏹 قروب <b>سهم</b><div class="gid">ID: 1215898172</div><div class="gid">إنشاء: <span style="color:var(--gold)">ALZAEEM</span> · 5617052</div></div>${status||''}</div>`;
+  return `<div class="top"><div class="logo">🏹 قروب <b>سهم</b><div class="gid">ID: 1215898172</div></div>${status||''}</div>`;
 }
 
 // ================= HOST =================
