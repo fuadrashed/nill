@@ -120,15 +120,11 @@ function stopSuspense(){if(SND.loop){clearInterval(SND.loop);SND.loop=null}if(SN
 function startSuspense(deadline,total){
   stopSuspense(); if(!SND.on)return;
   try{const a=sac(),t0=a.currentTime;
-    const g=a.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(.06,t0+1.2);
-    const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(300,t0);lp.frequency.linearRampToValueAtTime(1600,t0+total/1000);
-    const o=[55,55.4,82.5].map((f,i)=>{const x=a.createOscillator();x.type=i==2?'triangle':'sawtooth';x.frequency.value=f;x.connect(lp);x.start();return x});
-    lp.connect(g);g.connect(SND.master);SND.drone={o,g};
     const arp=[220,261.63,329.63,392,329.63,261.63,246.94,293.66];let st=0;
     SND.loop=setInterval(()=>{const left=deadline-Date.now();if(left<=0)return;const t=a.currentTime+.03,fast=left<=5000;
-      if(st%4===0)tone(72,t,.32,'sine',.4,40);
+      if(st%4===0)tone(90,t,.12,'sine',.12,60);
       if(st%2===0||fast)tick(t,fast?.22:.1,fast?5200:3800);
-      tone(arp[st%8]*(fast?2:1),t,.2,'triangle',fast?.07:.045);
+      tone(arp[st%8],t,.18,'triangle',fast?.04:.03);
       st++;},250);
   }catch(e){}
 }
