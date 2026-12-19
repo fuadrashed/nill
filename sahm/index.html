@@ -175,7 +175,7 @@ let TIMER_DEADLINE=0, TIMER_TOTAL=15000, TIMER_ON=false;
 setInterval(()=>{
   const n=document.getElementById('tnum'),b=document.getElementById('tbar'); if(!n||!b||!TIMER_ON)return;
   const left=Math.max(0,TIMER_DEADLINE-Date.now());
-  n.textContent=Math.ceil(left/1000); n.classList.toggle('low',left<=5000);
+  const sec=Math.ceil(left/1000);n.textContent=TIMER_TOTAL>60000?(Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')):sec; n.classList.toggle('low',left<=5000);
   b.style.width=(left/TIMER_TOTAL*100)+'%';
 },150);
 function header(status){
@@ -437,10 +437,10 @@ function renderPlayer(){
   let h=header(st); TIMER_ON=false;
   if(pStatus==='kicked'){ $app.innerHTML=h+`<div class="card center"><h2>تم إخراجك من المسابقة</h2></div>`; return }
   if(!joined){
-    h+=`<div class="card center" style="max-width:460px;margin:30px auto"><h2>أهلاً فيك 👋</h2><p class="mut">اكتب اسمك وادخل المسابقة</p>
+    h+=`<div class="card center" style="max-width:460px;margin:30px auto"><h2>أهلاً فيك 👋</h2><p class="mut">اكتب اسمك وادخل اللعبة</p>
       <input id="nm" maxlength="20" placeholder="اسمك" value="${esc(me.name)}" autocomplete="off">
       <div style="height:12px"></div><button class="btn" onclick="doJoin()">دخول</button>
-      <p class="small mut">كود المسابقة: ${esc(me.room)}</p></div>`;
+      <p class="small mut">الكود: ${esc(me.room)}</p></div>`;
     $app.innerHTML=h; const i=document.getElementById('nm'); i.addEventListener('keydown',e=>{if(e.key==='Enter')doJoin()}); return;
   }
   if(!S){
