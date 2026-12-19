@@ -172,7 +172,7 @@ function hostStart(room,fresh){
   hmq.on('connect',()=>{H.status='ok';hmq.subscribe(TOPIC(H.room)+'/up',{qos:1});broadcast()});
   hmq.on('reconnect',()=>{H.status='connecting';renderHost()});
   hmq.on('offline',()=>{H.status='bad';renderHost()});
-  hmq.on('error',()=>{});
+  hmq.on('error',e=>{H.err=String(e&&e.message||e);renderHost()});
   hmq.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}hostMsg(m)});
   if(!hostTickT)hostTickT=setInterval(hostTick,200);
   renderHost();
@@ -276,7 +276,7 @@ function copyLink(){const l=BASE+'?room='+H.room;(navigator.clipboard?navigator.
 
 function renderHost(){
   if(!H)return; const s=pub();
-  const st = H.status==='ok'?'<span class="pill ok">● متصل · كود '+H.room+'</span>':H.status==='bad'?'<span class="pill bad">انقطع الاتصال… نعيد المحاولة</span>':'<span class="pill">جاري الاتصال…</span>';
+  const st = H.status==='ok'?'<span class="pill ok">● متصل · كود '+H.room+'</span>':H.status==='bad'?'<span class="pill bad" title="'+esc(H.err||'')+'">انقطع الاتصال… نعيد المحاولة</span>':'<span class="pill">جاري الاتصال…</span>';
   let h=header(st), side=boardHTML(s,null);
   const link=BASE+'?room='+H.room;
   TIMER_ON=false;
@@ -293,7 +293,7 @@ function renderHost(){
       <div class="mut small">وقت كل سؤال</div><select onchange="setSetting('secs',this.value)">${[10,15,20,30].map(v=>`<option value="${v}" ${H.settings.secs==v?'selected':''}>${v} ثانية</option>`).join('')}</select>
       <div class="mut small" style="margin-top:10px">أسئلة لكل لاعب</div><select onchange="setSetting('perPlayer',this.value)">${[5,10,15].map(v=>`<option value="${v}" ${H.settings.perPlayer==v?'selected':''}>${v} أسئلة</option>`).join('')}</select>
       <p class="small mut">النقاط: الإجابة الصح = 10 + الثواني الباقية (الأسرع ياخذ أكثر). يتأهل نص اللاعبين كل جولة لين يبقى اثنين في النهائي.</p>
-      <p class="small mut">بنك الأسئلة: ${QB.length} سؤال بدون تكرار.</p></div></div></div>`;
+      <p class="small mut">بنك الأسئلة: ${QB.length} سؤال بدون تكرار.</p><p class="small mut" id="dbg" style="direction:ltr">v6 ${esc(H.err||'')}</p></div></div></div>`;
   } else if(H.phase==='turnIntro'){
     const p=H.players.find(x=>x.pid===activePid());
     h+=`<div class="main"><div><div class="card center">
