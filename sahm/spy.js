@@ -139,7 +139,7 @@ function spyRender(){
     const ps=G.players;
     h+=`<div class="main"><div>
       <div class="card center"><h3>🕵️ مين الجاسوس — أرسل الرابط</h3><div class="big">${G.room}</div><div class="link">${esc(link)}</div>
-      <div class="ctrl"><a class="btn sec" style="text-decoration:none;display:block" target="_blank" href="https://wa.me/?text=${encodeURIComponent('🕵️ مين الجاسوس — قروب سهم\nادخل واكتب اسمك:\n'+link)}">واتساب</a></div></div>
+      <div class="ctrl"><button class="btn sec" id="scpy" onclick="spyCopy()">نسخ الرابط</button><a class="btn sec" style="text-decoration:none;display:block" target="_blank" href="https://wa.me/?text=${encodeURIComponent('🕵️ مين الجاسوس — قروب سهم\nادخل واكتب اسمك:\n'+link)}">واتساب</a></div></div>
       <div class="card"><h3>اللاعبين (${ps.length})</h3><div class="chips">${ps.map(p=>`<span class="chip"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)} <small class="mut">${p.score||0}</small><span class="x" onclick="spyKick('${p.pid}')">✕</span></span>`).join('')||'<span class="mut">بانتظار اللاعبين…</span>'}</div></div>
       <button class="btn gr" onclick="spyStartRound()" ${ps.filter(p=>p.online).length<3?'disabled':''}>🕵️ ابدأ ${G.round?'جولة جديدة':'اللعبة'}</button>
     </div><div><div class="card"><h3>الإعدادات</h3>
@@ -207,3 +207,5 @@ function spyBind(){
   const v=document.getElementById('vopts');if(v)v.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;spyVoted=b.dataset.v;up({t:'vote',target:spyVoted});renderPlayer()});
   const g=document.getElementById('gopts');if(g)g.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;up({t:'guess',word:b.dataset.g});g.querySelectorAll('button').forEach(x=>x.disabled=true)});
 }
+
+function spyCopy(){const l=BASE+'?room='+G.room;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>{const b=document.getElementById('scpy');if(b)b.textContent='تم النسخ ✔'}).catch(()=>prompt('انسخ الرابط:',l))}
