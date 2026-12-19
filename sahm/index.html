@@ -78,7 +78,7 @@ const P = new URLSearchParams(location.search);
 const PREFIX = 'sahm-quiz-fuad-v1-';
 const PEER_OPTS = {debug:0, config:{iceServers:[
   {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
-const BASE = location.origin + location.pathname;
+const BASE = location.origin + location.pathname.replace(/index\.html$/,'');
 const QB = window.SAHM_Q || [];
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -335,7 +335,7 @@ function renderHost(){
 // ================= PLAYER =================
 let S=null, me={pid:'',name:''}, pconn=null, ppeer=null, picked=null, pickedKey='', joined=false, pStatus='', lastPhaseKey='';
 function playerStart(room){
-  me.pid=localStorage.getItem('sahm_pid')||rid(); localStorage.setItem('sahm_pid',me.pid);
+  me.pid=sessionStorage.getItem('sahm_pid')||rid(); sessionStorage.setItem('sahm_pid',me.pid);
   me.name=localStorage.getItem('sahm_name')||'';
   me.room=room;
   renderPlayer();
