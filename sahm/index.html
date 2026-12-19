@@ -75,9 +75,9 @@ select{font-size:16px;padding:10px}
 "use strict";
 const $app = document.getElementById('app');
 const P = new URLSearchParams(location.search);
-const BROKER = 'wss://broker.emqx.io:8084/mqtt';
+const BROKER = 'wss://public.cloud.shiftr.io';
 const TOPIC = r => 'sahm-quiz-fuad-v1/'+r;
-function mqConnect(){return mqtt.connect(BROKER,{clientId:'s'+rid()+rid(),clean:true,reconnectPeriod:2000,keepalive:20,connectTimeout:10000})}
+function mqConnect(){return mqtt.connect(BROKER,{username:'public',password:'public',clientId:'s'+rid()+rid(),clean:true,reconnectPeriod:2000,keepalive:20,connectTimeout:10000})}
 const BASE = location.origin + location.pathname.replace(/index\.html$/,'');
 const QB = window.SAHM_Q || [];
 
