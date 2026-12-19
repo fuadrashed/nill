@@ -22,7 +22,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:lin
 .logo b{color:var(--gold)}
 .dice{display:inline-block;animation:roll 3s ease-in-out infinite}
 @keyframes roll{0%,80%{transform:rotate(0)}90%{transform:rotate(200deg)}100%{transform:rotate(360deg)}}
-.gid{display:inline-block;margin-top:4px;font-size:13px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:8px;text-shadow:0 1px 2px #000}
+.gid{display:inline-block;white-space:nowrap;max-width:100%;margin-top:4px;font-size:13px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:8px;text-shadow:0 1px 2px #000}
 .pill{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--mut);white-space:nowrap}
 .pill.ok{color:#bbf7d0;background:#123322}.pill.bad{color:#fecaca;background:#3a1616}
 .card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
@@ -178,7 +178,7 @@ setInterval(()=>{
   b.style.width=(left/TIMER_TOTAL*100)+'%';
 },150);
 function header(status){
-  return `<div class="top"><button class="sndb" onclick="toggleSnd()" title="الموسيقى">${SND.on?'🔊':'🔇'}</button><div class="logo">🏹 قروب <b>سهم</b> <span class="dice">🎲</span><div class="gid">قروبنا على يلا لودو · <span dir="ltr">ID: 1215898172</span></div></div>${status||''}</div>`;
+  return `<div class="top"><button class="sndb" onclick="toggleSnd()" title="الموسيقى">${SND.on?'🔊':'🔇'}</button><div class="logo">🏹 قروب <b>سهم</b> <span class="dice">🎲</span><div class="gid">قروبنا على يلا لودو · <span dir="ltr" style="white-space:nowrap;display:inline-block">ID:&nbsp;1215898172</span></div></div>${status||''}</div>`;
 }
 
 // ================= HOST =================
