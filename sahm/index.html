@@ -213,12 +213,20 @@ function hostTick(){
   if(H.phase==='question'&&now>=H.deadline)finishQ(-1);
   else if(H.phase==='reveal'&&now>=H.revealUntil)nextQ();
 }
+function qKey(q){return q[0].replace(/\s+/g,'')}
+function loadUsed(){try{return new Set(JSON.parse(localStorage.getItem('sahm_used')||'[]'))}catch(e){return new Set()}}
+function saveUsed(u){try{localStorage.setItem('sahm_used',JSON.stringify([...u]))}catch(e){}}
 function drawQ(){
-  if(H.pos>=H.order.length){H.order=shuffle(QB.map((_,i)=>i));H.pos=0}
-  const raw=QB[H.order[H.pos++]]; const right=raw[1];
-  const opts=shuffle(raw.slice(1));
+  // لا يتكرر السؤال حتى بين المسابقات على نفس جهاز المضيف، لين تخلص كل الأسئلة
+  let used=loadUsed();
+  let pool=[];for(let i=0;i<QB.length;i++){if(!used.has(qKey(QB[i])))pool.push(i)}
+  if(!pool.length){used=new Set();pool=QB.map((_,i)=>i)}
+  const raw=QB[pool[Math.floor(Math.random()*pool.length)]];
+  used.add(qKey(raw));saveUsed(used);
+  const right=raw[1];const opts=shuffle(raw.slice(1));
   return {text:raw[0],opts,correct:opts.indexOf(right)};
 }
+function remainingQ(){const u=loadUsed();let n=0;for(const q of QB)if(!u.has(qKey(q)))n++;return n}
 function startGame(){
   const ps=H.players.filter(p=>!p.spec);
   if(ps.length<2){alert('لازم لاعبين اثنين على الأقل');return}
@@ -302,7 +310,7 @@ function renderHost(){
       <div class="mut small">وقت كل سؤال</div><select onchange="setSetting('secs',this.value)">${[10,15,20,30].map(v=>`<option value="${v}" ${H.settings.secs==v?'selected':''}>${v} ثانية</option>`).join('')}</select>
       <div class="mut small" style="margin-top:10px">أسئلة لكل لاعب</div><select onchange="setSetting('perPlayer',this.value)">${[5,10,15].map(v=>`<option value="${v}" ${H.settings.perPlayer==v?'selected':''}>${v} أسئلة</option>`).join('')}</select>
       <p class="small mut">النقاط: الإجابة الصح = 10 + الثواني الباقية (الأسرع ياخذ أكثر). يتأهل نص اللاعبين كل جولة لين يبقى اثنين في النهائي.</p>
-      <p class="small mut">بنك الأسئلة: ${QB.length} سؤال بدون تكرار.</p><p class="small mut" id="dbg" style="direction:ltr">${esc(H.err||'')}</p></div></div></div>`;
+      <p class="small mut">بنك الأسئلة: ${QB.length} سؤال — باقي ${remainingQ()} سؤال ما انسألت قبل.</p><p class="small mut" id="dbg" style="direction:ltr">${esc(H.err||'')}</p></div></div></div>`;
   } else if(H.phase==='turnIntro'){
     const p=H.players.find(x=>x.pid===activePid());
     h+=`<div class="main"><div><div class="card center">
