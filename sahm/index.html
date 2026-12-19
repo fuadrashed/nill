@@ -8,7 +8,7 @@
 <meta property="og:description" content="ادخل الرابط واكتب اسمك وخلنا نشوف مين البطل">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
 :root{--bg:#0a1020;--card:#121a2e;--card2:#1a2440;--line:#26324f;--tx:#eef2ff;--mut:#93a0c0;--gold:#f5c542;--gr:#22c55e;--rd:#ef4444;--bl:#3b82f6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -75,9 +75,9 @@ select{font-size:16px;padding:10px}
 "use strict";
 const $app = document.getElementById('app');
 const P = new URLSearchParams(location.search);
-const PREFIX = 'sahm-quiz-fuad-v1-';
-const PEER_OPTS = {debug:0, config:{iceServers:[
-  {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+const BROKER = 'wss://broker.emqx.io:8084/mqtt';
+const TOPIC = r => 'sahm-quiz-fuad-v1/'+r;
+function mqConnect(){return mqtt.connect(BROKER,{clientId:'s'+rid()+rid(),clean:true,reconnectPeriod:2000,keepalive:20,connectTimeout:10000})}
 const BASE = location.origin + location.pathname.replace(/index\.html$/,'');
 const QB = window.SAHM_Q || [];
 
@@ -138,10 +138,10 @@ function header(status){
 }
 
 // ================= HOST =================
-let H=null, peer=null; const conns=new Map(); // connId -> {conn,pid}
+let H=null, hmq=null;
 function newHost(room){
   return {room,phase:'lobby',settings:{secs:15,perPlayer:10},players:[],round:0,roundPids:[],turnIdx:0,qNum:0,cur:null,deadline:0,revealUntil:0,reveal:null,qualified:[],champion:null,
-    order:shuffle(QB.map((_,i)=>i)),pos:0,status:'connecting'};
+    order:shuffle(QB.map((_,i)=>i)),pos:0,status:'connecting',kicked:[]};
 }
 function save(){try{localStorage.setItem('sahm_host_'+H.room,JSON.stringify(H));localStorage.setItem('sahm_last_host',H.room)}catch(e){}}
 function activePid(){return H.roundPids[H.turnIdx]||null}
@@ -149,63 +149,58 @@ function pub(){
   return {room:H.room,phase:H.phase,settings:H.settings,round:H.round,roundPids:H.roundPids,turnIdx:H.turnIdx,activePid:activePid(),qNum:H.qNum,
     players:H.players.map(p=>({pid:p.pid,name:p.name,online:p.online,rs:p.rs||0,rc:p.rc||0,rt:p.rt||0,out:!!p.out,spec:!!p.spec})),
     q:H.cur?{text:H.cur.text,opts:H.cur.opts}:null,remaining:Math.max(0,H.deadline-Date.now()),reveal:H.phase==='reveal'?H.reveal:null,
-    qualified:H.qualified,champion:H.champion,lastTurn:H.lastTurn||null};
+    qualified:H.qualified,champion:H.champion,lastTurn:H.lastTurn||null,kicked:H.kicked||[]};
 }
-function send(conn,obj){try{if(conn&&conn.open)conn.send(obj)}catch(e){}}
-function broadcast(){const s=pub();conns.forEach(c=>send(c.conn,{t:'state',s}));save();renderHost()}
+let lastPub=0;
+function publishState(){
+  if(hmq&&hmq.connected){hmq.publish(TOPIC(H.room)+'/state',JSON.stringify({t:'state',s:pub(),at:Date.now()}),{qos:1,retain:true});lastPub=Date.now()}
+}
+function broadcast(){publishState();save();renderHost()}
 
+let hostTickT=null;
 function hostStart(room,fresh){
   H = null;
   if(!fresh){try{const sv=localStorage.getItem('sahm_host_'+room);if(sv)H=JSON.parse(sv)}catch(e){}}
   if(!H)H=newHost(room);
-  H.players.forEach(p=>p.online=false);
+  H.kicked=H.kicked||[];
+  H.players.forEach(p=>{p.online=false;p.seen=0});
   if(H.phase==='question'){H.deadline=Date.now()+H.settings.secs*1000}
   if(H.phase==='reveal'){H.revealUntil=Date.now()+1500}
   history.replaceState(null,'','?host='+room);
-  openHostPeer(fresh,0);
-  setInterval(hostTick,200);
+  H.status='connecting';
+  hmq=mqConnect();
+  hmq.on('connect',()=>{H.status='ok';hmq.subscribe(TOPIC(H.room)+'/up',{qos:1});broadcast()});
+  hmq.on('reconnect',()=>{H.status='connecting';renderHost()});
+  hmq.on('offline',()=>{H.status='bad';renderHost()});
+  hmq.on('error',()=>{});
+  hmq.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}hostMsg(m)});
+  if(!hostTickT)hostTickT=setInterval(hostTick,200);
   renderHost();
 }
-function openHostPeer(fresh,tries){
-  H.status='connecting';renderHost();
-  peer=new Peer(PREFIX+H.room,PEER_OPTS);
-  peer.on('open',()=>{H.status='ok';renderHost()});
-  peer.on('connection',conn=>{
-    const id=rid(); conns.set(id,{conn,pid:null});
-    conn.on('data',m=>hostMsg(id,m));
-    conn.on('close',()=>{const c=conns.get(id);conns.delete(id);if(c&&c.pid&&![...conns.values()].some(x=>x.pid===c.pid)){const p=H.players.find(x=>x.pid===c.pid);if(p){p.online=false;broadcast()}}});
-    conn.on('error',()=>{});
-  });
-  peer.on('disconnected',()=>{H.status='connecting';renderHost();setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
-  peer.on('error',e=>{
-    if(e.type==='unavailable-id'){
-      try{peer.destroy()}catch(_){}
-      if(fresh&&H.phase==='lobby'&&!H.players.length){H.room=String(1000+Math.floor(Math.random()*9000));history.replaceState(null,'','?host='+H.room);openHostPeer(true,0)}
-      else setTimeout(()=>openHostPeer(false,tries+1),3000);
-    } else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){
-      H.status='bad';renderHost();setTimeout(()=>{try{peer.destroy()}catch(_){}openHostPeer(false,tries+1)},3000);
-    }
-  });
-}
-function hostMsg(cid,m){
-  const c=conns.get(cid); if(!c||!m||typeof m!=='object')return;
+function hostMsg(m){
+  if(!m||typeof m!=='object')return;
+  const pid=String(m.pid||'').slice(0,20), key=String(m.key||'').slice(0,20); if(!pid||!key)return;
+  if(H.kicked.includes(pid))return;
+  let p=H.players.find(x=>x.pid===pid);
+  if(p&&p.key!==key)return; // someone else
   if(m.t==='join'){
-    const pid=String(m.pid||'').slice(0,20); let name=String(m.name||'').trim().slice(0,20); if(!pid||!name)return;
-    c.pid=pid;
-    if(H.kicked&&H.kicked.includes(pid)){send(c.conn,{t:'kicked'});return}
-    let p=H.players.find(x=>x.pid===pid);
-    if(p){p.online=true;if(H.phase==='lobby')p.name=name}
-    else{p={pid,name,online:true,rs:0,rc:0,rt:0,out:false,spec:H.phase!=='lobby'};if(p.spec)p.out=true;H.players.push(p)}
-    send(c.conn,{t:'state',s:pub()}); broadcast(); return;
+    let name=String(m.name||'').trim().slice(0,20); if(!name)return;
+    if(p){p.online=true;p.seen=Date.now();if(H.phase==='lobby')p.name=name}
+    else{p={pid,key,name,online:true,seen:Date.now(),rs:0,rc:0,rt:0,out:false,spec:H.phase!=='lobby'};if(p.spec)p.out=true;H.players.push(p)}
+    broadcast(); return;
   }
+  if(!p)return;
+  p.seen=Date.now(); if(!p.online){p.online=true;broadcast()}
   if(m.t==='ans'){
-    if(H.phase!=='question'||c.pid!==activePid()||m.qn!==H.qNum||m.round!==H.round)return;
+    if(H.phase!=='question'||pid!==activePid()||m.qn!==H.qNum||m.round!==H.round)return;
     const ch=Number(m.choice); if(!(ch>=0&&ch<4))return;
     finishQ(ch);
   }
 }
+let lastPresence=0;
 function hostTick(){
   if(!H)return; const now=Date.now();
+  if(now-lastPresence>2000){lastPresence=now;let ch=false;H.players.forEach(p=>{if(p.online&&now-(p.seen||0)>14000){p.online=false;ch=true}});if(ch)broadcast();else if(now-lastPub>8000)publishState()}
   if(H.phase==='question'&&now>=H.deadline)finishQ(-1);
   else if(H.phase==='reveal'&&now>=H.revealUntil)nextQ();
 }
@@ -268,7 +263,6 @@ function nextRound(){H.roundPids=H.qualified.slice();startRound()}
 function kick(pid){
   if(!confirm('طرد '+nameOf(pub(),pid)+'؟'))return;
   H.players=H.players.filter(p=>p.pid!==pid); H.kicked=(H.kicked||[]).concat(pid);
-  conns.forEach(c=>{if(c.pid===pid){send(c.conn,{t:'kicked'});setTimeout(()=>{try{c.conn.close()}catch(e){}},300)}});
   broadcast();
 }
 function resetGame(){
@@ -333,41 +327,42 @@ function renderHost(){
 }
 
 // ================= PLAYER =================
-let S=null, me={pid:'',name:''}, pconn=null, ppeer=null, picked=null, pickedKey='', joined=false, pStatus='', lastPhaseKey='';
+let S=null, me={pid:'',name:'',key:''}, pmq=null, picked=null, pickedKey='', joined=false, pStatus='', lastStateAt=0;
 function playerStart(room){
   me.pid=sessionStorage.getItem('sahm_pid')||rid(); sessionStorage.setItem('sahm_pid',me.pid);
+  me.key=sessionStorage.getItem('sahm_key')||rid(); sessionStorage.setItem('sahm_key',me.key);
   me.name=localStorage.getItem('sahm_name')||'';
   me.room=room;
+  if(sessionStorage.getItem('sahm_joined_'+room)&&me.name){joined=true;pStatus='connecting';pConnect()}
   renderPlayer();
 }
 function doJoin(){
   const v=(document.getElementById('nm').value||'').trim().slice(0,20);
   if(!v){document.getElementById('nm').focus();return}
-  me.name=v; localStorage.setItem('sahm_name',v); joined=true; pStatus='connecting'; renderPlayer(); beep(true); pConnect();
+  me.name=v; localStorage.setItem('sahm_name',v); sessionStorage.setItem('sahm_joined_'+me.room,'1'); joined=true; pStatus='connecting'; renderPlayer(); beep(true); pConnect();
 }
-let pGen=0, pRetryT=null;
-function pRetry(ms){clearTimeout(pRetryT);pRetryT=setTimeout(pConnect,ms)}
+function up(obj){if(pmq&&pmq.connected)pmq.publish(TOPIC(me.room)+'/up',JSON.stringify(Object.assign({pid:me.pid,key:me.key},obj)),{qos:1})}
 function pConnect(){
-  const g=++pGen;
-  if(ppeer){try{ppeer.destroy()}catch(e){}}
-  const pr=new Peer(PEER_OPTS); ppeer=pr;
-  pr.on('open',()=>{
-    if(g!==pGen)return;
-    const c=pr.connect(PREFIX+me.room,{reliable:true}); pconn=c;
-    const t=setTimeout(()=>{if(g===pGen&&!c.open){pStatus='nohost';renderPlayer();pRetry(500)}},12000);
-    c.on('open',()=>{if(g!==pGen)return;clearTimeout(t);pStatus='ok';c.send({t:'join',pid:me.pid,name:me.name});renderPlayer()});
-    c.on('data',m=>{
-      if(g!==pGen)return;
-      if(m&&m.t==='state'){const prev=S;S=m.s;S._dl=Date.now()+S.remaining;onState(prev)}
-      if(m&&m.t==='kicked'){pStatus='kicked';joined=false;renderPlayer();pGen++;try{pr.destroy()}catch(e){}}
-    });
-    c.on('close',()=>{if(g!==pGen||pStatus==='kicked')return;pStatus='lost';renderPlayer();pRetry(2500)});
+  pmq=mqConnect();
+  pmq.on('connect',()=>{pStatus='wait';pmq.subscribe(TOPIC(me.room)+'/state',{qos:1});up({t:'join',name:me.name});renderPlayer()});
+  pmq.on('reconnect',()=>{pStatus='lost';renderPlayer()});
+  pmq.on('offline',()=>{pStatus='lost';renderPlayer()});
+  pmq.on('error',()=>{});
+  pmq.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+    if(!m||m.t!=='state'||!m.s)return;
+    lastStateAt=Date.now();
+    const prev=S; S=m.s; S._dl=Date.now()+S.remaining;
+    const inList=S.players.some(p=>p.pid===me.pid);
+    if((S.kicked||[]).includes(me.pid)){pStatus='kicked';joined=false;sessionStorage.removeItem('sahm_joined_'+me.room);renderPlayer();try{pmq.end(true)}catch(e){}return}
+    pStatus='ok';
+    if(!inList&&Date.now()-(window._lastJoin||0)>3000){window._lastJoin=Date.now();up({t:'join',name:me.name})}
+    onState(prev);
   });
-  pr.on('error',e=>{
-    if(g!==pGen||pStatus==='kicked')return;
-    pStatus = e.type==='peer-unavailable'?'nohost':'lost'; renderPlayer();
-    pRetry(3000);
-  });
+  setInterval(()=>{up({t:'hb'});
+    if(joined&&pStatus==='ok'&&Date.now()-lastStateAt>25000){pStatus='nohost';renderPlayer()}
+    if(joined&&pStatus==='wait'&&!S&&Date.now()-(window._connAt||Date.now())>8000){pStatus='nohost';renderPlayer()}
+  },4000);
+  window._connAt=Date.now();
 }
 function onState(prev){
   const key=S.round+'-'+S.qNum+'-'+S.turnIdx;
@@ -379,10 +374,10 @@ function onState(prev){
 }
 function answer(i){
   if(!S||S.phase!=='question'||S.activePid!==me.pid||picked!=null)return;
-  picked=i; send(pconn,{t:'ans',pid:me.pid,choice:i,qn:S.qNum,round:S.round}); renderPlayer();
+  picked=i; up({t:'ans',choice:i,qn:S.qNum,round:S.round}); renderPlayer();
 }
 function renderPlayer(){
-  const st = pStatus==='ok'?'<span class="pill ok">● متصل</span>':pStatus==='connecting'?'<span class="pill">جاري الدخول…</span>':pStatus==='nohost'?'<span class="pill bad">المضيف مو فاتح</span>':pStatus==='lost'?'<span class="pill bad">انقطع… نعيد الاتصال</span>':'';
+  const st = pStatus==='ok'?'<span class="pill ok">● متصل</span>':(pStatus==='connecting'||pStatus==='wait')?'<span class="pill">جاري الدخول…</span>':pStatus==='nohost'?'<span class="pill bad">المضيف مو فاتح</span>':pStatus==='lost'?'<span class="pill bad">انقطع… نعيد الاتصال</span>':'';
   let h=header(st); TIMER_ON=false;
   if(pStatus==='kicked'){ $app.innerHTML=h+`<div class="card center"><h2>تم إخراجك من المسابقة</h2></div>`; return }
   if(!joined){
@@ -445,7 +440,7 @@ function landing(){
   $app.innerHTML=h;
 }
 
-if(typeof Peer==='undefined'){ $app.innerHTML=header('')+'<div class="card center err">ما قدرنا نحمّل الصفحة كاملة، حدّث الصفحة.</div>'; }
+if(typeof mqtt==='undefined'){ $app.innerHTML=header('')+'<div class="card center err">ما قدرنا نحمّل الصفحة كاملة، حدّث الصفحة.</div>'; }
 else if(P.get('host')) hostStart(P.get('host'),false);
 else if(P.get('room')) playerStart(P.get('room'));
 else landing();
