@@ -341,8 +341,8 @@ function ui(){
   let h='';
   if(!V.isHost&&!V.joined){if(document.getElementById('nm'))return;
     h=`<div class="card center" style="max-width:440px;margin:20px auto"><h2>⚔️ معركة الجدار</h2><p class="mut">اكتب اسمك وادخل المعركة</p><input id="nm" maxlength="16" placeholder="اسمك" value="${esc(V.name||'')}" autocomplete="off"><div style="height:10px"></div><button class="btn" onclick="pJoin()">دخول</button><p class="small mut">الكود: ${esc(ROOM)}</p></div>`;
-    $p.innerHTML=h;const i=document.getElementById('nm');i.addEventListener('keydown',e=>{if(e.key==='Enter')pJoin()});return}
-  if(!m){$p.innerHTML=`<div class="card center"><h2>جاري الدخول…</h2><p class="mut">${V.net==='nohost'?'تأكد إن المضيف فاتح صفحة المعركة':'لحظات'}</p></div>`;return}
+    V.lastH=null;$p.innerHTML=h;const i=document.getElementById('nm');i.addEventListener('keydown',e=>{if(e.key==='Enter')pJoin()});return}
+  if(!m){V.lastH=null;$p.innerHTML=`<div class="card center"><h2>جاري الدخول…</h2><p class="mut">${V.net==='nohost'?'تأكد إن المضيف فاتح صفحة المعركة':'لحظات'}</p></div>`;return}
   const score=`<div class="card center" style="font-size:20px;font-weight:900"><span style="color:${TEAMC[0]}">${TEAMI[0]} ${TEAMN[0]} ${m.scores[0]}</span> &nbsp;—&nbsp; <span style="color:${TEAMC[1]}">${m.scores[1]} ${TEAMN[1]} ${TEAMI[1]}</span></div>`;
   if(m.phase==='lobby'){
     if(V.isHost){const link=DIR+'war.html?r='+m.room,wa='https://wa.me/?text='+encodeURIComponent('⚔️ معركة الجدار — قروب العائلة\nادخل واكتب اسمك:\n'+link);
