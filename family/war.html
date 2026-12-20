@@ -134,10 +134,10 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.ke
 addEventListener('keyup',e=>{const k=e.key;if((k==='ArrowLeft'||k==='a'||k==='ش')&&V.my.dir<0)V.my.dir=0;if((k==='ArrowRight'||k==='d'||k==='ي')&&V.my.dir>0)V.my.dir=0;if(k==='ArrowDown'||k==='s'||k==='س')V.my.c=false});
 function wpt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*HH/r.height]}
 function canAct(){const me=myP();return me&&me.alive&&!me.spec&&V.meta.phase==='fight'}
-cv.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(!canAct())return;cv.setPointerCapture(e.pointerId);const[x,y]=wpt(e);V.my.aim={sx:x,sy:y,cx:x,cy:y};V.my.c=false;document.getElementById('bC').classList.remove('on')});
-cv.addEventListener('pointermove',e=>{if(!V.my.aim)return;const[x,y]=wpt(e);V.my.aim.cx=x;V.my.aim.cy=y});
-function aimVel(){const a=V.my.aim,w=WEP[V.my.w];let vx=(a.sx-a.cx)*4.2,vy=(a.sy-a.cy)*4.2;const sp=Math.hypot(vx,vy),mx=VMAX*w.m;if(sp>mx){vx*=mx/sp;vy*=mx/sp}return[vx,vy,Math.hypot(vx,vy)]}
-function release(){if(!V.my.aim)return;const[vx,vy,sp]=aimVel();V.my.aim=null;if(sp<140||!canAct())return;const w=WEP[V.my.w],now=Date.now();if(now-(V.my.last[V.my.w]||0)<w.cd)return;V.my.last[V.my.w]=now;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(!canAct())return;cv.setPointerCapture(e.pointerId);V.my.aim={sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY};V.my.c=false;document.getElementById('bC').classList.remove('on')});
+cv.addEventListener('pointermove',e=>{if(!V.my.aim)return;V.my.aim.cx=e.clientX;V.my.aim.cy=e.clientY});
+function aimVel(){const a=V.my.aim,w=WEP[V.my.w];const k=VMAX/170;let vx=(a.sx-a.cx)*k,vy=(a.sy-a.cy)*k;const sp=Math.hypot(vx,vy),mx=VMAX*w.m;if(sp>mx){vx*=mx/sp;vy*=mx/sp}return[vx,vy,Math.hypot(vx,vy)]}
+function release(){if(!V.my.aim)return;const[vx,vy,sp]=aimVel();V.my.aim=null;if(sp<120||!canAct())return;const w=WEP[V.my.w],now=Date.now();if(now-(V.my.last[V.my.w]||0)<w.cd)return;V.my.last[V.my.w]=now;
   const id=V.myPid+'-'+(++V.sidN),x=V.my.x,y=GR-58;V.shots.push({id,x,y,vx,vy,w:V.my.w,rot:0});sWhoosh();sendUp({t:'th',id,vx:Math.round(vx),vy:Math.round(vy),w:V.my.w})}
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>V.my.aim=null);
 
@@ -178,7 +178,7 @@ function draw(now){
   // players
   m.players.forEach(pl=>{if(pl.spec)return;const mine=pl.pid===V.myPid;const ps=V.pos[pl.pid];if(!ps&&!mine)return;const x=mine?V.my.x:ps.x,c=mine?V.my.c:!!(ps&&ps.c);drawPlayer(x,c&&pl.alive,pl,mine)});
   // aim preview
-  if(V.my.aim){const[vx,vy]=aimVel();let x=V.my.x,y=GR-58,ux=vx,uy=vy;ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<22;i++){for(let k=0;k<3;k++){uy+=GRAV*.015;x+=ux*.015;y+=uy*.015}if(y>GR)break;ctx.globalAlpha=1-i/24;ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill()}ctx.globalAlpha=1}
+  if(V.my.aim){const[vx,vy]=aimVel();let x=V.my.x,y=GR-58,ux=vx,uy=vy;ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<60;i++){for(let k=0;k<3;k++){uy+=GRAV*.015;x+=ux*.015;y+=uy*.015}if(y>GR||(x>WALLX[0][0]&&x<WALLX[0][1]&&y>GR-V.walls[0])||(x>WALLX[1][0]&&x<WALLX[1][1]&&y>GR-V.walls[1]))break;ctx.globalAlpha=Math.max(.25,1-i/60);ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill()}ctx.globalAlpha=1}
   // shots
   ctx.textAlign='center';ctx.textBaseline='middle';
   V.shots.forEach(s=>{ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);ctx.font=(WEP[s.w].r*2.3)+'px serif';ctx.fillText(WEP[s.w].e,0,0);ctx.restore()});
@@ -271,7 +271,7 @@ function hostTick(){
       if(s.x<-80||s.x>W+80)return false;
       let imp=null,target=null;
       for(let i=0;i<2&&!imp;i++){const[x0,x1]=WALLX[i];if(s.x+w.r>x0&&s.x-w.r<x1&&s.y+w.r>GR-H.walls[i]){imp='wall';H.walls[i]=Math.max(WHMIN,H.walls[i]-w.wall)}}
-      if(!imp)for(const pl of H.players){if(pl.spec||!pl.alive||pl.team===s.team)continue;const h=pl.c?CROUCH:BODY,cx=clamp(s.x,pl.x-15,pl.x+15),cy=clamp(s.y,GR-h,GR);if(Math.hypot(s.x-cx,s.y-cy)<w.r){imp='p';target=pl;break}}
+      if(!imp)for(const pl of H.players){if(pl.spec||!pl.alive||pl.team===s.team)continue;const h=pl.c?CROUCH:BODY,cx=clamp(s.x,pl.x-18,pl.x+18),cy=clamp(s.y,GR-h,GR);if(Math.hypot(s.x-cx,s.y-cy)<w.r){imp='p';target=pl;break}}
       if(!imp&&s.y+w.r>=GR)imp='g';
       if(!imp)return true;
       const hits=[];if(target)hHit(target,s,hits);
