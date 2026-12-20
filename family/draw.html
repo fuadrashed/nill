@@ -164,7 +164,7 @@ function render(){
   if(S.phase==='lobby'){
     if(isHost){const link=DIR+'draw.html?r='+S.room,wa='https://wa.me/?text='+encodeURIComponent('🎨 ارسم وخمّن — قروب '+CFG.grp+'\nادخل واكتب اسمك:\n'+link);
       h+=`<div class="card center"><h3>أرسل الرابط</h3><div class="code">${esc(S.room)}</div><div class="link">${esc(link)}</div><div class="row2"><button class="btn sec sm" id="cpy" onclick="copyLink()">نسخ الرابط</button><a class="btn sec sm" style="text-decoration:none;text-align:center" href="${wa}" target="_blank">واتساب</a></div></div>
-        ${me?'':`<div class="card center"><h3>تبي تلعب معهم؟</h3><div class="row2"><input id="hn" maxlength="16" placeholder="اسمك" value="${esc(localStorage.getItem(CFG.pref+'name')||'')}"><button class="btn sm" onclick="hJoin()">ادخل كلاعب</button></div></div>`}
+        ${me?'':`<div class="card center"><h3>تبي تلعب معهم؟</h3><div class="row2"><input id="hn" maxlength="16" placeholder="اسمك" onkeydown="if(event.key==='Enter')hJoin()" value="${esc(localStorage.getItem(CFG.pref+'name')||'')}"><button class="btn sm" onclick="hJoin()">ادخل كلاعب</button></div></div>`}
         <div class="card"><h3>اللاعبين (${S.players.length})</h3><div class="chips">${S.players.map(p=>`<span class="chip"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)}${p.pid===myPid?' (أنت)':''}<span class="x" onclick="hKick('${p.pid}')">✕</span></span>`).join('')||'<span class="mut">ما دخل أحد للحين</span>'}</div></div>
         <div class="card"><div class="row2"><select onchange="hSet('rounds',this.value)">${[1,2,3].map(n=>`<option value="${n}" ${S.rounds===n?'selected':''}>${n===1?'جولة وحدة':n===2?'جولتين':'3 جولات'} (كل واحد يرسم ${n})</option>`).join('')}</select>
           <select onchange="hSet('secs',this.value)">${[60,80,100,120].map(n=>`<option value="${n}" ${S.secs===n?'selected':''}>وقت الرسم: ${n} ثانية</option>`).join('')}</select></div></div>
@@ -209,7 +209,7 @@ function render(){
 function setHTML(h){if(h===window._lh)return;window._lh=h;const keep={};['hn','nm','gi'].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=[e.value,document.activeElement===e]});$app.innerHTML=h;for(const id in keep){const e=document.getElementById(id);if(e){e.value=keep[id][0];if(keep[id][1])e.focus()}}}
 function guess(){const i=document.getElementById('gi');if(!i)return;const t=i.value.trim().slice(0,30);if(!t)return;i.value='';sendUp({t:'g',text:t});i.focus()}
 function pick(i){sendUp({t:'pick',i})}
-function joinHTML(){return `<div class="card center" style="max-width:440px;margin:20px auto"><h2>🎨 ارسم وخمّن</h2><p class="mut">اكتب اسمك وادخل</p><input id="nm" maxlength="16" placeholder="اسمك" value="${esc(myName)}" autocomplete="off"><div style="height:10px"></div><button class="btn" onclick="pJoin()">دخول</button><p class="small mut">الكود: ${esc(ROOM)}</p></div>`}
+function joinHTML(){return `<div class="card center" style="max-width:440px;margin:20px auto"><h2>🎨 ارسم وخمّن</h2><p class="mut">اكتب اسمك وادخل</p><input id="nm" maxlength="16" placeholder="اسمك" value="${esc(myName)}" autocomplete="off" onkeydown="if(event.key==='Enter')pJoin()"><div style="height:10px"></div><button class="btn" onclick="pJoin()">دخول</button><p class="small mut">الكود: ${esc(ROOM)}</p></div>`}
 
 // ================= HOST =================
 let H=null,hDirty=false,hLastPub=0,hLastSnap=0;
