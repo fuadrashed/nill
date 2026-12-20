@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>قروب سهم 🏹 مسابقة</title>
-<script>window.SITE=(function(){var f=/\/family\/?$/.test(location.pathname);return f?{fam:true,name:"العائلة",icon:"👨‍👩‍👧‍👦",ls:"fam_",topic:"sahm-family-v1/"}:{fam:false,name:"سهم",icon:"🏹",ls:"sahm_",topic:"sahm-quiz-fuad-v1/"}})();if(SITE.fam)document.title="قروب العائلة 👨‍👩‍👧‍👦 مسابقة";</script>
 <meta property="og:title" content="قروب سهم 🏹 ID: 1215898172">
 <meta property="og:description" content="ادخل الرابط واكتب اسمك وخلنا نشوف مين البطل">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,7 +80,7 @@ select{font-size:16px;padding:10px}
 </head>
 <body>
 <div id="app"></div>
-<div class="credit" id="credit">إنشاء وتطوير: <b>ALZAEEM</b> · 5617052</div><script>if(SITE.fam)document.getElementById("credit").remove()</script>
+<div class="credit">إنشاء وتطوير: <b>ALZAEEM</b> · 5617052</div>
 <script src="questions.js"></script>
 <script src="q_islam.js"></script>
 <script src="q_saudi.js"></script>
@@ -98,7 +97,7 @@ select{font-size:16px;padding:10px}
 const $app = document.getElementById('app');
 const P = new URLSearchParams(location.search);
 const BROKER = 'wss://public.cloud.shiftr.io';
-const TOPIC = r => SITE.topic+r;
+const TOPIC = r => 'sahm-quiz-fuad-v1/'+r;
 function mqConnect(){return mqtt.connect(BROKER,{username:'public',password:'public',clientId:'s'+rid()+rid(),clean:true,reconnectPeriod:2000,keepalive:20,connectTimeout:10000})}
 const BASE = location.origin + location.pathname.replace(/index\.html$/,'');
 const QB = window.SAHM_Q || [];
@@ -180,7 +179,7 @@ setInterval(()=>{
   b.style.width=(left/TIMER_TOTAL*100)+'%';
 },150);
 function header(status){
-  return `<div class="top"><button class="sndb" onclick="toggleSnd()" title="الموسيقى">${SND.on?'🔊':'🔇'}</button><div class="logo">${SITE.icon} قروب <b>${SITE.name}</b> <span class="dice">🎲</span>${SITE.fam?'':'<div class="gid">قروبنا على يلا لودو · <span dir="ltr" style="white-space:nowrap;display:inline-block">ID:&nbsp;1215898172</span></div>'}</div>${status||''}</div>`;
+  return `<div class="top"><button class="sndb" onclick="toggleSnd()" title="الموسيقى">${SND.on?'🔊':'🔇'}</button><div class="logo">🏹 قروب <b>سهم</b> <span class="dice">🎲</span><div class="gid">قروبنا على يلا لودو · <span dir="ltr" style="white-space:nowrap;display:inline-block">ID:&nbsp;1215898172</span></div></div>${status||''}</div>`;
 }
 
 // ================= HOST =================
@@ -189,7 +188,7 @@ function newHost(room){
   return {room,phase:'lobby',settings:{secs:15,perPlayer:10},players:[],round:0,roundPids:[],turnIdx:0,qNum:0,cur:null,deadline:0,revealUntil:0,reveal:null,qualified:[],champion:null,
     order:shuffle(QB.map((_,i)=>i)),pos:0,status:'connecting',kicked:[]};
 }
-function save(){try{localStorage.setItem(SITE.ls+'host_'+H.room,JSON.stringify(H));localStorage.setItem(SITE.ls+'last_host',H.room)}catch(e){}}
+function save(){try{localStorage.setItem('sahm_host_'+H.room,JSON.stringify(H));localStorage.setItem('sahm_last_host',H.room)}catch(e){}}
 function activePid(){return H.roundPids[H.turnIdx]||null}
 function pub(){
   return {room:H.room,phase:H.phase,settings:H.settings,round:H.round,roundPids:H.roundPids,turnIdx:H.turnIdx,activePid:activePid(),qNum:H.qNum,
@@ -206,7 +205,7 @@ function broadcast(){publishState();save();renderHost()}
 let hostTickT=null;
 function hostStart(room,fresh){
   H = null;
-  if(!fresh){try{const sv=localStorage.getItem(SITE.ls+'host_'+room);if(sv)H=JSON.parse(sv)}catch(e){}}
+  if(!fresh){try{const sv=localStorage.getItem('sahm_host_'+room);if(sv)H=JSON.parse(sv)}catch(e){}}
   if(!H)H=newHost(room);
   H.kicked=H.kicked||[];
   H.players.forEach(p=>{p.online=false;p.seen=0});
@@ -251,8 +250,8 @@ function hostTick(){
   else if(H.phase==='reveal'&&now>=H.revealUntil)nextQ();
 }
 function qKey(q){return q[0].replace(/\s+/g,'')}
-function loadUsed(){try{return new Set(JSON.parse(localStorage.getItem(SITE.ls+'used')||'[]'))}catch(e){return new Set()}}
-function saveUsed(u){try{localStorage.setItem(SITE.ls+'used',JSON.stringify([...u]))}catch(e){}}
+function loadUsed(){try{return new Set(JSON.parse(localStorage.getItem('sahm_used')||'[]'))}catch(e){return new Set()}}
+function saveUsed(u){try{localStorage.setItem('sahm_used',JSON.stringify([...u]))}catch(e){}}
 function drawQ(){
   // لا يتكرر السؤال حتى بين المسابقات على نفس جهاز المضيف، لين تخلص كل الأسئلة
   let used=loadUsed();
@@ -340,7 +339,7 @@ function renderHost(){
       <div class="card center"><h3>أرسل هالرابط للقروب</h3><div class="big">${H.room}</div>
         <div class="link">${esc(link)}</div>
         <div class="ctrl"><button class="btn sec" id="cpy" onclick="copyLink()">نسخ الرابط</button>
-        <a class="btn sec" style="text-decoration:none;display:block" target="_blank" href="https://wa.me/?text=${encodeURIComponent(SITE.icon+' مسابقة قروب '+SITE.name+'\nادخل واكتب اسمك:\n'+link)}">واتساب</a></div></div>
+        <a class="btn sec" style="text-decoration:none;display:block" target="_blank" href="https://wa.me/?text=${encodeURIComponent('🏹 مسابقة قروب سهم\nادخل واكتب اسمك:\n'+link)}">واتساب</a></div></div>
       <div class="card"><h3>اللاعبين (${ps.length})</h3><div class="chips">${ps.map(p=>`<span class="chip"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)}<span class="x" onclick="kick('${p.pid}')">✕</span></span>`).join('')||'<span class="mut">بانتظار اللاعبين يدخلون…</span>'}</div></div>
       <button class="btn gr" onclick="startGame()" ${ps.length<2?'disabled':''}>🚀 ابدأ المسابقة</button>
     </div><div><div class="card"><h3>الإعدادات</h3>
@@ -373,7 +372,7 @@ function renderHost(){
       <div class="ctrl"><button class="btn gr" onclick="nextRound()">${H.qualified.length===2?'🔥 ابدأ النهائي':'➡ ابدأ الجولة '+(H.round+1)}</button></div></div>`;
   } else if(H.phase==='champion'){
     const ranked=sortedRound(s);
-    h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل قروب ${SITE.name}</div><div class="champ-name">${esc(nameOf(s,H.champion))}</div>
+    h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل قروب سهم</div><div class="champ-name">${esc(nameOf(s,H.champion))}</div>
       ${ranked.map((p,i)=>`<div class="row"><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="small mut">${p.rc} ✔</span><span class="sc">${p.rs}</span></div>`).join('')}
       <div class="ctrl"><button class="btn" onclick="resetGame()">🔁 مسابقة جديدة</button></div></div>`;
   }
@@ -477,7 +476,7 @@ function renderPlayer(){
     h+=`${S.roundPids.includes(me.pid)?`<div class="banner ${q?'ok':'no'}">${q?'✅ مبروك تأهلت!':'❌ للأسف ما تأهلت'}</div><div style="height:10px"></div>`:''}
       <div class="card"><h3>نتيجة ${roundLabel(S)}</h3>${ranked.map((p,i)=>`<div class="row ${S.qualified.includes(p.pid)?'q':'out'} ${p.pid===me.pid?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="small">${S.qualified.includes(p.pid)?'✅':'❌'}</span><span class="sc">${p.rs}</span></div>`).join('')}</div>`;
   } else if(S.phase==='champion'){
-    h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل قروب ${SITE.name}</div><div class="champ-name">${esc(nameOf(S,S.champion))}</div>
+    h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل قروب سهم</div><div class="champ-name">${esc(nameOf(S,S.champion))}</div>
       ${S.champion===me.pid?'<div class="banner ok">أنت البطل! 🎉</div>':''}</div>`;
   }
   $app.innerHTML=h;
@@ -486,7 +485,7 @@ function renderPlayer(){
 
 // ================= LANDING =================
 function landing(){
-  const last=localStorage.getItem(SITE.ls+'last_host');
+  const last=localStorage.getItem('sahm_last_host');
   let h=header('')+`<div class="card center" style="max-width:520px;margin:20px auto">
     <h2>🏹 المسابقة الثقافية</h2><p class="mut">المضيف يفتح اللعبة ويرسل الرابط، وكل واحد يدخل باسمه</p>
     <button class="btn" onclick="hostStart(String(1000+Math.floor(Math.random()*9000)),true)">👑 أنا المضيف — أنشئ مسابقة</button>
@@ -494,7 +493,7 @@ function landing(){
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
     <h2>🕵️ مين الجاسوس</h2><p class="mut">كلمة سرية للكل إلا الجاسوس — تناقشوا على المايك واكشفوه</p>
     <button class="btn" onclick="spyHostStart(String(1000+Math.floor(Math.random()*9000)),true)">🕵️ أنا المضيف — أنشئ لعبة جاسوس</button>
-    ${localStorage.getItem(SITE.ls+'spy_last_host')?`<div style="height:10px"></div><button class="btn sec" onclick="spyHostStart('${esc(localStorage.getItem(SITE.ls+'spy_last_host'))}',false)">↩ ارجع للعبة الجاسوس (كود ${esc(localStorage.getItem(SITE.ls+'spy_last_host'))})</button>`:''}
+    ${localStorage.getItem('spy_last_host')?`<div style="height:10px"></div><button class="btn sec" onclick="spyHostStart('${esc(localStorage.getItem('spy_last_host'))}',false)">↩ ارجع للعبة الجاسوس (كود ${esc(localStorage.getItem('spy_last_host'))})</button>`:''}
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
     <p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="4" placeholder="الكود">
     <div style="height:10px"></div><button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{4}$/.test(c))location.href='?room='+c">دخول كلاعب</button>

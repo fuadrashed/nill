@@ -11,7 +11,7 @@ const SPY_CATS={
 const SPY_ALL='منوعة (كل الفئات)';
 let G=null, gmq=null, gTickT=null, gLastPub=0, gLastPres=0;
 function spyNew(room){return {mode:'spy',room,phase:'lobby',settings:{cat:SPY_ALL,mins:3,spies:1},players:[],kicked:[],round:0,cat:'',word:'',spyPids:[],endsAt:0,votes:{},accused:null,guessOpts:[],result:null,status:'connecting',used:[]}}
-function spySave(){try{localStorage.setItem(SITE.ls+'spy_host_'+G.room,JSON.stringify(G));localStorage.setItem(SITE.ls+'spy_last_host',G.room)}catch(e){}}
+function spySave(){try{localStorage.setItem('spy_host_'+G.room,JSON.stringify(G));localStorage.setItem('spy_last_host',G.room)}catch(e){}}
 function spyPub(){
   const reveal=G.phase==='result';
   return {mode:'spy',room:G.room,phase:G.phase,settings:G.settings,round:G.round,cat:G.cat,roundPids:G.roundPids||[],
@@ -33,7 +33,7 @@ function spyCards(){
 function spyBroadcast(){spyPublish();spySave();spyRender()}
 function spyHostStart(room,fresh){
   G=null;
-  if(!fresh){try{const sv=localStorage.getItem(SITE.ls+'spy_host_'+room);if(sv)G=JSON.parse(sv)}catch(e){}}
+  if(!fresh){try{const sv=localStorage.getItem('spy_host_'+room);if(sv)G=JSON.parse(sv)}catch(e){}}
   if(!G)G=spyNew(room);
   G.players.forEach(p=>{p.online=false;p.seen=0});
   history.replaceState(null,'','?spy='+room);
@@ -139,7 +139,7 @@ function spyRender(){
     const ps=G.players;
     h+=`<div class="main"><div>
       <div class="card center"><h3>🕵️ مين الجاسوس — أرسل الرابط</h3><div class="big">${G.room}</div><div class="link">${esc(link)}</div>
-      <div class="ctrl"><button class="btn sec" id="scpy" onclick="spyCopy()">نسخ الرابط</button><a class="btn sec" style="text-decoration:none;display:block" target="_blank" href="https://wa.me/?text=${encodeURIComponent('🕵️ مين الجاسوس — قروب '+SITE.name+'\nادخل واكتب اسمك:\n'+link)}">واتساب</a></div></div>
+      <div class="ctrl"><button class="btn sec" id="scpy" onclick="spyCopy()">نسخ الرابط</button><a class="btn sec" style="text-decoration:none;display:block" target="_blank" href="https://wa.me/?text=${encodeURIComponent('🕵️ مين الجاسوس — قروب سهم\nادخل واكتب اسمك:\n'+link)}">واتساب</a></div></div>
       <div class="card"><h3>اللاعبين (${ps.length})</h3><div class="chips">${ps.map(p=>`<span class="chip"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)} <small class="mut">${p.score||0}</small><span class="x" onclick="spyKick('${p.pid}')">✕</span></span>`).join('')||'<span class="mut">بانتظار اللاعبين…</span>'}</div></div>
       <button class="btn gr" onclick="spyStartRound()" ${ps.filter(p=>p.online).length<3?'disabled':''}>🕵️ ابدأ ${G.round?'جولة جديدة':'اللعبة'}</button>
     </div><div><div class="card"><h3>الإعدادات</h3>
