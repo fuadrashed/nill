@@ -71,7 +71,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l
 // ================= constants =================
 const W=1000,HH=520,GR=462,WALLX=[[318,352],[648,682]],ZONE=[[26,300],[700,974]],WH0=150,WHMIN=48,GRAV=1100,VMAX=1060,BODY=64,CROUCH=34,SPD=280,LIVES=3;
 const WEP={t:{e:'🍅',cd:650,m:1,r:12,col:'#e53935',nm:'طماطم',wall:6},s:{e:'🩴',cd:1500,m:1.12,r:12,col:'#fbbf24',nm:'نعال',wall:12},b:{e:'🎈',cd:1200,m:.92,r:14,col:'#38bdf8',nm:'بالونة ماء',wall:5,splash:70},k:{e:'💣',cd:2500,m:.95,r:14,col:'#f97316',nm:'قنبلة',wall:30,splash:90,bomb:1}};
-const ROOFX=[[30,190],[810,970]],ROOFY=GR-100,ROOFHP=3,BOMBS=3;
+const ROOFX=[[30,190],[810,970]],ROOFY=GR-128,ROOFHP=3,BOMBS=3;
 function underRoof(i,x){return x>ROOFX[i][0]-4&&x<ROOFX[i][1]+4}
 function roofHit(i,x,y,r,hp){return hp>0&&x+r>ROOFX[i][0]&&x-r<ROOFX[i][1]&&y+r>ROOFY&&y-r<ROOFY+12}
 const TEAMN=['الأحمر','الأزرق'],TEAMC=['#ef4444','#3b82f6'],TEAMI=['🔴','🔵'];
@@ -320,7 +320,7 @@ function hStart(){
   H.players=H.players.filter(p=>p.online||p.pid===V.myPid);
   if([0,1].some(t=>!ps.some(p=>p.team===t))){alert('لازم يكون في كل فريق لاعب واحد على الأقل');return}
   H.round++;H.walls=[WH0,WH0];H.roofs=[ROOFHP,ROOFHP];H.shots=[];H.winner=-1;H.mvp='';
-  [0,1].forEach(t=>{const tp=ps.filter(p=>p.team===t),z=ZONE[t];tp.forEach((p,i)=>{p.spec=false;p.alive=true;p.hp=LIVES;p.bombs=BOMBS;p.c=false;p.last={};p.hits=0;p.kills=0;const f=(i+1)/(tp.length+1);p.x=t===0?z[0]+f*(z[1]-z[0]-20):z[1]-f*(z[1]-z[0]-20)})});
+  [0,1].forEach(t=>{const tp=ps.filter(p=>p.team===t),z=ZONE[t];tp.forEach((p,i)=>{p.spec=false;p.alive=true;p.hp=LIVES;p.bombs=BOMBS;p.c=false;p.last={};p.hits=0;p.kills=0;const f=(i+1)/(tp.length+1);p.x=t===0?200+f*90:800-f*90})});
   H.phase='count';H.cdAt=Date.now()+3000;lastBeepN=-1;hPub();hFrame(true)}
 function hSwap(pid){const p=H.players.find(x=>x.pid===pid);if(p&&H.phase!=='fight'&&H.phase!=='count'){p.team=1-p.team;hPub()}}
 function hKick(pid){const p=H.players.find(x=>x.pid===pid);if(!p||!confirm('طرد '+p.name+'؟'))return;H.players=H.players.filter(x=>x.pid!==pid);if(pid!==V.myPid)H.kicked.push(pid);hPub()}
