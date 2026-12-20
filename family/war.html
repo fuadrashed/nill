@@ -10,8 +10,9 @@
 <style>
 :root{--gold:#f5c542;--tx:#f3f4f6;--mut:#aab1c5;--card:rgba(12,16,38,.84);--line:rgba(255,255,255,.13);--red:#ef4444;--blue:#3b82f6;--ok:#22c55e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;color:var(--tx);font-family:Tajawal,system-ui,sans-serif;min-height:100%;background:#070b1e}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.55)),url('bg-night.jpg') 74% 30%/cover no-repeat;z-index:-1}
+html{background:#070b1e}html,body{margin:0;color:var(--tx);font-family:Tajawal,system-ui,sans-serif;min-height:100%}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.55)),url('bg-night.jpg') 74% 30%/cover no-repeat}
+.wrap{position:relative}
 .wrap{max-width:1100px;margin:0 auto;padding:10px}
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .logo{font-size:22px;font-weight:900}.logo b{color:var(--gold)}
@@ -220,7 +221,7 @@ let H=null,hTick=null,hLastF=0,hLastPub=0,hT=0;
 function hNew(room){return{room,phase:'lobby',round:0,players:[],kicked:[],scores:[0,0],secs:90,walls:[WH0,WH0],endsAt:0,cdAt:0,winner:-1,mvp:'',shots:[]}}
 function hSave(){try{const c=Object.assign({},H,{shots:[]});localStorage.setItem('famwar_host_'+H.room,JSON.stringify(c));localStorage.setItem('famwar_last',H.room)}catch(e){}}
 function hMeta(){return{room:H.room,phase:H.phase,round:H.round,scores:H.scores,secs:H.secs,winner:H.winner,mvp:H.mvp,players:H.players.map(p=>({pid:p.pid,name:p.name,team:p.team,online:p.online,alive:p.alive,hp:p.hp,hits:p.hits||0,kills:p.kills||0,spec:p.spec}))}}
-function hPub(){const s=hMeta();if(mq&&mq.connected){mq.publish(TOP(H.room)+'/state',JSON.stringify(s),{qos:1,retain:true});hLastPub=Date.now()}hSave();onState(s)}
+function hPub(quiet){const s=hMeta();if(mq&&mq.connected){mq.publish(TOP(H.room)+'/state',JSON.stringify(s),{qos:1,retain:true});hLastPub=Date.now()}hSave();if(!quiet)onState(s)}
 function hEv(e){if(mq&&mq.connected)mq.publish(TOP(H.room)+'/ev',JSON.stringify(e),{qos:0});onEvent(e)}
 function hLeft(){return H.phase==='count'?Math.max(0,H.cdAt-Date.now()):H.phase==='fight'?Math.max(0,H.endsAt-Date.now()):H.phase==='end'?0:H.secs*1000}
 function hFrame(pub){const f={p:H.players.filter(p=>!p.spec).map(p=>[p.pid,Math.round(p.x),p.c?1:0]),w:H.walls.map(Math.round),l:hLeft()};if(pub&&mq&&mq.connected)mq.publish(TOP(H.room)+'/f',JSON.stringify(f),{qos:0});onFrame(f)}
@@ -259,7 +260,7 @@ function hostMsg(m){
 function hHit(pl,s,list){if(!pl.alive)return;pl.hp=Math.max(0,pl.hp-1);const sh=H.players.find(q=>q.pid===s.pid);if(sh)sh.hits=(sh.hits||0)+1;let dead=false;if(pl.hp<=0){pl.alive=false;pl.c=false;dead=true;if(sh)sh.kills=(sh.kills||0)+1}list.push([pl.pid,dead?1:0])}
 function hostTick(){
   const now=performance.now(),dt=Math.min(.1,(now-hT)/1000);hT=now;const t=Date.now();
-  if(t-(H._pres||0)>2000){H._pres=t;let ch=false;H.players.forEach(p=>{if(p.pid!==V.myPid&&p.online&&t-(p.seen||0)>14000){p.online=false;ch=true}});if(ch)hPub();else if(t-hLastPub>5000)hPub()}
+  if(t-(H._pres||0)>2000){H._pres=t;let ch=false;H.players.forEach(p=>{if(p.pid!==V.myPid&&p.online&&t-(p.seen||0)>14000){p.online=false;ch=true}});if(ch)hPub();else if(t-hLastPub>5000)hPub(true)}
   if(H.phase==='count'&&t>=H.cdAt){H.phase='fight';H.endsAt=t+H.secs*1000;hPub()}
   if(H.phase==='count')sBeepTick();
   let changed=false;
@@ -359,7 +360,9 @@ function ui(){
       else h+=`<div class="row2"><button class="btn sec sm" onclick="hStop()">⏹ إنهاء الجولة</button><button class="btn sec sm" onclick="goHome()">🏠 الواجهة الرئيسية</button></div>`}
     else if(m.phase==='end')h+=`<div class="card center mut">انتظر المضيف يبدأ جولة جديدة 🔥</div>`;
   }
+  const keep={};['hn','nm'].forEach(id=>{const e=document.getElementById(id);if(e){keep[id]=[e.value,document.activeElement===e]}});
   $p.innerHTML=h;
+  for(const id in keep){const e=document.getElementById(id);if(e){e.value=keep[id][0];if(keep[id][1])e.focus()}}
 }
 function landing(){
   const last=localStorage.getItem('famwar_last');
