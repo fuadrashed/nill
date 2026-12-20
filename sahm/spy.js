@@ -167,6 +167,8 @@ function spyRender(){
   }else if(G.phase==='result'){
     h+=spyResultHTML(s,null)+spyTallyHTML(s)+`<div class="ctrl"><button class="btn gr" onclick="spyNext()">➡ الجولة التالية</button></div>`+spyScoreHTML(s,null);
   }
+  if(G.phase!=='lobby')h+=`<div class="ctrl"><button class="btn sec sm" onclick="goHome()">🏠 الواجهة الرئيسية</button></div>`;
+  else h+=`<div class="ctrl"><button class="btn sec sm" onclick="location.href=BASE">🏠 الواجهة الرئيسية</button></div>`;
   $app.innerHTML=h;
 }
 // ---- player side ----

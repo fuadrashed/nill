@@ -147,7 +147,7 @@ function boardHTML(s,myPid){
   const ps=sortedRound(s);
   const title = s.roundPids.length===2?'ترتيب النهائي 🔥':`ترتيب الجولة ${s.round}`;
   return `<div class="card"><h3>${title}</h3>`+ps.map((p,i)=>`<div class="row ${p.pid===s.activePid&&['turnIntro','question','reveal','turnDone'].includes(s.phase)?'act':''} ${p.pid===myPid?'me':''}">
-    <span class="rk">${i+1}</span><span class="nm">${p.online?'':'⚫ '}${esc(p.name)}</span><span class="small mut">${p.rc} ✔</span><span class="sc">${p.rs}</span></div>`).join('')+
+    <span class="rk">${i+1}</span><span class="nm">${p.online?'':'⚫ '}${esc(p.name)}</span><span class="small mut">${p.rc} ✔ · مجموع ${p.tot||0}</span><span class="sc">${p.rs}</span></div>`).join('')+
     (s.players.some(p=>p.out)?`<div class="small mut" style="margin-top:8px">خرجوا: ${s.players.filter(p=>p.out).map(p=>esc(p.name)).join('، ')}</div>`:'')+`</div>`;
 }
 function nameOf(s,pid){const p=s.players.find(x=>x.pid===pid);return p?p.name:'؟'}
@@ -192,7 +192,7 @@ function save(){try{localStorage.setItem('sahm_host_'+H.room,JSON.stringify(H));
 function activePid(){return H.roundPids[H.turnIdx]||null}
 function pub(){
   return {room:H.room,phase:H.phase,settings:H.settings,round:H.round,roundPids:H.roundPids,turnIdx:H.turnIdx,activePid:activePid(),qNum:H.qNum,
-    players:H.players.map(p=>({pid:p.pid,name:p.name,online:p.online,rs:p.rs||0,rc:p.rc||0,rt:p.rt||0,out:!!p.out,spec:!!p.spec})),
+    players:H.players.map(p=>({pid:p.pid,name:p.name,online:p.online,rs:p.rs||0,rc:p.rc||0,rt:p.rt||0,tot:p.tot||0,tc:p.tc||0,tt:p.tt||0,out:!!p.out,spec:!!p.spec})),
     q:H.cur?{text:H.cur.text,opts:H.cur.opts}:null,remaining:Math.max(0,H.deadline-Date.now()),reveal:H.phase==='reveal'?H.reveal:null,
     qualified:H.qualified,champion:H.champion,lastTurn:H.lastTurn||null,kicked:H.kicked||[]};
 }
@@ -266,7 +266,7 @@ function remainingQ(){const u=loadUsed();let n=0;for(const q of QB)if(!u.has(qKe
 function startGame(){
   const ps=H.players.filter(p=>!p.spec);
   if(ps.length<2){alert('لازم لاعبين اثنين على الأقل');return}
-  H.round=0; H.roundPids=ps.map(p=>p.pid); H.players.forEach(p=>{p.out=!!p.spec});
+  H.round=0; H.roundPids=ps.map(p=>p.pid); H.players.forEach(p=>{p.out=!!p.spec;p.tot=0;p.tc=0;p.tt=0});
   startRound();
 }
 function startRound(){
@@ -288,7 +288,7 @@ function finishQ(choice){
   const total=H.settings.secs*1000, left=Math.max(0,H.deadline-Date.now()), used=total-left;
   const ok=choice===H.cur.correct, pts=ok?10+Math.ceil(left/1000):0;
   const p=H.players.find(x=>x.pid===activePid());
-  if(p){p.rs+=pts;if(ok)p.rc++;p.rt+=used}
+  if(p){p.rs+=pts;if(ok)p.rc++;p.rt+=used;p.tot=(p.tot||0)+pts;p.tc=(p.tc||0)+(ok?1:0);p.tt=(p.tt||0)+used}
   H.reveal={correct:H.cur.correct,chosen:choice,ok,pts};
   H.phase='reveal'; H.revealUntil=Date.now()+2600; sting(ok); broadcast();
 }
@@ -304,9 +304,12 @@ function endTurnNow(){
   if(!confirm('إنهاء دور اللاعب الحين واحتساب نقاطه الحالية؟'))return;
   H.qNum=H.settings.perPlayer; H.phase='reveal'; H.revealUntil=0; nextQ();
 }
+function overallRank(s){return s.players.filter(p=>!p.spec).slice().sort((a,b)=>(b.tot-a.tot)||(a.tt-b.tt))}
+function fmtT(ms){return (ms/1000).toFixed(1)+' ث'}
+function goHome(){if(!confirm('تنهي المسابقة الحالية وترجع للواجهة الرئيسية؟'))return;stopSuspense();location.href=BASE}
 function endRound(){
   const ranked=sortedRound(pub()).map(p=>p.pid); const n=ranked.length;
-  if(n<=2){H.champion=ranked[0];H.phase='champion';broadcast();rain();fanfare();return}
+  if(n<=2){H.champion=overallRank(pub())[0].pid;H.phase='champion';broadcast();rain();fanfare();return}
   const k=n<=4?2:Math.ceil(n/2);
   H.qualified=ranked.slice(0,k);
   ranked.slice(k).forEach(id=>{const p=H.players.find(x=>x.pid===id);if(p)p.out=true});
@@ -371,11 +374,14 @@ function renderHost(){
     h+=`<div class="card"><h2 class="center">نتيجة ${roundLabel(s)}</h2>${ranked.map((p,i)=>`<div class="row ${H.qualified.includes(p.pid)?'q':'out'}"><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="small">${H.qualified.includes(p.pid)?'✅ متأهل':'❌ خرج'}</span><span class="sc">${p.rs}</span></div>`).join('')}
       <div class="ctrl"><button class="btn gr" onclick="nextRound()">${H.qualified.length===2?'🔥 ابدأ النهائي':'➡ ابدأ الجولة '+(H.round+1)}</button></div></div>`;
   } else if(H.phase==='champion'){
-    const ranked=sortedRound(s);
-    h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل قروب سهم</div><div class="champ-name">${esc(nameOf(s,H.champion))}</div>
-      ${ranked.map((p,i)=>`<div class="row"><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="small mut">${p.rc} ✔</span><span class="sc">${p.rs}</span></div>`).join('')}
-      <div class="ctrl"><button class="btn" onclick="resetGame()">🔁 مسابقة جديدة</button></div></div>`;
+    const ranked=overallRank(s);
+    h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل قروب سهم — بمجموع كل الأسئلة</div><div class="champ-name">${esc(nameOf(s,H.champion))}</div>
+      ${ranked.map((p,i)=>`<div class="row ${p.pid===H.champion?'q':''}"><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="small mut">${p.tc} ✔ · ${fmtT(p.tt)}</span><span class="sc">${p.tot}</span></div>`).join('')}
+      <p class="small mut center">الترتيب بمجموع النقاط، وإذا تساوت يفوز الأقل وقتاً</p>
+      <div class="ctrl"><button class="btn" onclick="resetGame()">🔁 نفس اللاعبين</button><button class="btn sec" onclick="location.href=BASE">🏠 مسابقة جديدة</button></div></div>`;
   }
+  if(H.phase==='lobby')h+=`<div class="ctrl"><button class="btn sec sm" onclick="location.href=BASE">🏠 الواجهة الرئيسية</button></div>`;
+  else if(H.phase!=='champion')h+=`<div class="ctrl"><button class="btn sec sm" onclick="goHome()">🏠 مسابقة جديدة (الواجهة الرئيسية)</button></div>`;
   $app.innerHTML=h;
 }
 
@@ -477,7 +483,8 @@ function renderPlayer(){
       <div class="card"><h3>نتيجة ${roundLabel(S)}</h3>${ranked.map((p,i)=>`<div class="row ${S.qualified.includes(p.pid)?'q':'out'} ${p.pid===me.pid?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="small">${S.qualified.includes(p.pid)?'✅':'❌'}</span><span class="sc">${p.rs}</span></div>`).join('')}</div>`;
   } else if(S.phase==='champion'){
     h+=`<div class="card"><div class="champ">🏆</div><div class="center mut">بطل قروب سهم</div><div class="champ-name">${esc(nameOf(S,S.champion))}</div>
-      ${S.champion===me.pid?'<div class="banner ok">أنت البطل! 🎉</div>':''}</div>`;
+      ${S.champion===me.pid?'<div class="banner ok">أنت البطل! 🎉</div>':''}
+      ${overallRank(S).map((p,i)=>`<div class="row ${p.pid===me.pid?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="small mut">${p.tc} ✔ · ${fmtT(p.tt)}</span><span class="sc">${p.tot}</span></div>`).join('')}</div>`;
   }
   $app.innerHTML=h;
   const o=document.getElementById('opts'); if(o)o.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)answer(Number(b.dataset.i))});
