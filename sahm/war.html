@@ -71,9 +71,9 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l
 <script>
 "use strict";
 // ================= constants =================
-const W=1000,HH=520,GR=462,WALLX=[[318,352],[648,682]],ZONE=[[26,300],[700,974]],WH0=150,WHMIN=48,GRAV=1100,VMAX=1060,BODY=64,CROUCH=34,SPD=280,LIVES=3;
+const W=1000,HH=520,GR=462,WALLX=[[362,396],[604,638]],ZONE=[[26,344],[656,974]],WH0=150,WHMIN=48,GRAV=1100,VMAX=1060,BODY=64,CROUCH=34,SPD=280,LIVES=3;
 const WEP={t:{e:'🍅',cd:650,m:1,r:12,col:'#e53935',nm:'طماطم',wall:6},s:{e:'🩴',cd:1500,m:1.12,r:12,col:'#fbbf24',nm:'نعال',wall:12},b:{e:'🎈',cd:1200,m:.92,r:14,col:'#38bdf8',nm:'بالونة ماء',wall:5,splash:70},k:{e:'💣',cd:2500,m:.95,r:14,col:'#f97316',nm:'قنبلة',wall:30,splash:90,bomb:1}};
-const ROOFX=[[30,190],[810,970]],ROOFY=GR-128,ROOFHP=3,BOMBS=3;
+const ROOFX=[[28,150],[850,972]],ROOFY=GR-128,ROOFHP=3,BOMBS=3;
 function underRoof(i,x){return x>ROOFX[i][0]-4&&x<ROOFX[i][1]+4}
 function roofHit(i,x,y,r,hp){return hp>0&&x+r>ROOFX[i][0]&&x-r<ROOFX[i][1]&&y+r>ROOFY&&y-r<ROOFY+12}
 const TEAMN=['الأحمر','الأزرق'],TEAMC=['#ef4444','#3b82f6'],TEAMI=['🔴','🔵'];
