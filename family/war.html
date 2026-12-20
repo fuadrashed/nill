@@ -233,6 +233,7 @@ function hostStart(room,fresh){
   let hp=null;try{hp=JSON.parse(localStorage.getItem('famwar_me')||'null')}catch(e){}
   if(!hp){hp={pid:'h'+rid(),key:rid()};localStorage.setItem('famwar_me',JSON.stringify(hp))}
   V.myPid=hp.pid;V.myKey=hp.key;
+  H.players.forEach(p=>{if(p.pid===V.myPid)p.online=true});
   history.replaceState(null,'','?host='+room);
   setNet('connecting');mq=conn();
   mq.on('connect',()=>{setNet('ok');mq.subscribe(TOP(room)+'/up',{qos:1});hPub()});
