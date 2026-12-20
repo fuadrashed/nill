@@ -220,7 +220,7 @@ function hPublic(){return{room:H.room,phase:H.phase,rounds:H.rounds,secs:H.secs,
   left:H.phase==='draw'||H.phase==='choose'?Math.max(0,H.endsAt-Date.now()):0,at:1,players:H.players.map(p=>({pid:p.pid,name:p.name,score:p.score,online:p.online}))}}
 function hPub(){const s=hPublic();pub('/state',s,{qos:1,retain:true});hLastPub=Date.now();hSave();onState(s)}
 function hCard(p){const c={tn:H.tn,choices:p.pid===H.drawer&&H.phase==='choose'?H.choices:null,word:(p.pid===H.drawer||H.guessed.includes(p.pid))&&H.phase==='draw'?H.word:null};
-  if(p.pid===myPid){CARD=c;return}pub('/card/'+p.key,c,{qos:1,retain:true})}
+  if(p.pid===myPid){CARD=c;setTimeout(render,0);return}pub('/card/'+p.key,c,{qos:1,retain:true})}
 function hCards(){H.players.forEach(hCard)}
 function hostStart(room,fresh){
   isHost=true;ROOM=room;H=null;
