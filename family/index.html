@@ -503,8 +503,12 @@ function landing(){
     <button class="btn" onclick="spyHostStart(String(1000+Math.floor(Math.random()*9000)),true)">🕵️ أنا المضيف — أنشئ لعبة جاسوس</button>
     ${localStorage.getItem('famspy_last_host')?`<div style="height:10px"></div><button class="btn sec" onclick="spyHostStart('${esc(localStorage.getItem('famspy_last_host'))}',false)">↩ ارجع للعبة الجاسوس (كود ${esc(localStorage.getItem('famspy_last_host'))})</button>`:''}
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="4" placeholder="الكود">
-    <div style="height:10px"></div><button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{4}$/.test(c))location.href='?room='+c">دخول كلاعب</button>
+    <h2>⚔️ معركة الجدار</h2><p class="mut">فريقين ورا جدارين، ترامون بالطماطم والنعال والبالونات 😄 — 3 أرواح لكل لاعب</p>
+    <button class="btn" onclick="location.href='war.html?new=1'">⚔️ أنا المضيف — أنشئ معركة</button>
+    ${localStorage.getItem('famwar_last')?`<div style="height:10px"></div><button class="btn sec" onclick="location.href='war.html?host=${esc(localStorage.getItem('famwar_last'))}'">↩ ارجع للمعركة (كود ${esc(localStorage.getItem('famwar_last'))})</button>`:''}
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="5" placeholder="الكود">
+    <div style="height:10px"></div><button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{4}$/.test(c))location.href='?room='+c;else if(/^\\d{5}$/.test(c))location.href='war.html?r='+c">دخول كلاعب</button>
   </div>`;
   $app.innerHTML=h;
 }
