@@ -339,7 +339,7 @@ function ui(){
   const playing=inGame&&me&&!me.spec;
   document.getElementById('ctrls').style.display=playing?'flex':'none';document.getElementById('hint').style.display=playing?'block':'none';
   let h='';
-  if(!V.isHost&&!V.joined){
+  if(!V.isHost&&!V.joined){if(document.getElementById('nm'))return;
     h=`<div class="card center" style="max-width:440px;margin:20px auto"><h2>⚔️ معركة الجدار</h2><p class="mut">اكتب اسمك وادخل المعركة</p><input id="nm" maxlength="16" placeholder="اسمك" value="${esc(V.name||'')}" autocomplete="off"><div style="height:10px"></div><button class="btn" onclick="pJoin()">دخول</button><p class="small mut">الكود: ${esc(ROOM)}</p></div>`;
     $p.innerHTML=h;const i=document.getElementById('nm');i.addEventListener('keydown',e=>{if(e.key==='Enter')pJoin()});return}
   if(!m){$p.innerHTML=`<div class="card center"><h2>جاري الدخول…</h2><p class="mut">${V.net==='nohost'?'تأكد إن المضيف فاتح صفحة المعركة':'لحظات'}</p></div>`;return}
@@ -360,6 +360,7 @@ function ui(){
       else h+=`<div class="row2"><button class="btn sec sm" onclick="hStop()">⏹ إنهاء الجولة</button><button class="btn sec sm" onclick="goHome()">🏠 الواجهة الرئيسية</button></div>`}
     else if(m.phase==='end')h+=`<div class="card center mut">انتظر المضيف يبدأ جولة جديدة 🔥</div>`;
   }
+  if(h===V.lastH)return;V.lastH=h;
   const keep={};['hn','nm'].forEach(id=>{const e=document.getElementById(id);if(e){keep[id]=[e.value,document.activeElement===e]}});
   $p.innerHTML=h;
   for(const id in keep){const e=document.getElementById(id);if(e){e.value=keep[id][0];if(keep[id][1])e.focus()}}
