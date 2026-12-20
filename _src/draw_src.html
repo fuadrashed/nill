@@ -171,12 +171,12 @@ function render(){
         <button class="btn" onclick="hStart()">🎨 ابدأ اللعبة</button><div style="height:8px"></div><button class="btn sec sm" onclick="location.href=DIR">🏠 الواجهة الرئيسية</button>`}
     else h+=`<div class="card center"><h2>هلا ${esc(myName)} 👋</h2><p class="mut">انتظر المضيف يبدأ</p></div><div class="card"><h3>اللي دخلوا (${S.players.length})</h3><div class="chips">${S.players.map(p=>`<span class="chip"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)}${p.pid===myPid?' (أنت)':''}</span>`).join('')}</div></div>`;
     h+=`<div class="card small mut">🎨 <b>طريقة اللعب:</b> كل لاعب يجيه دوره يرسم كلمة سرية (يختار من 3 كلمات)، والباقين يشوفون الرسمة لايف ويكتبون تخمينهم. أسرع واحد يعرف ياخذ نقاط أكثر، والرسّام ياخذ نقاط على كل واحد يعرف. ✏️ الرسّام عنده ألوان وأحجام و🧽 ممحاة و↩️ تراجع و🗑️ مسح الكل.</div>`;
-    $app.innerHTML=h;return}
+    setHTML(h);return}
   if(S.phase==='end'){const ps=S.players.slice().sort((a,b)=>b.score-a.score);
     h+=`<div class="card center"><div style="font-size:64px">🏆</div><div class="mut">بطل ارسم وخمّن</div><div style="font-size:34px;font-weight:900;color:var(--gold)">${esc(ps[0]?ps[0].name:'')}</div></div>${scoresHTML()}`;
     if(isHost)h+=`<button class="btn gold" onclick="hStart()">🔁 لعبة جديدة بنفس اللاعبين</button><div style="height:8px"></div><div class="row2"><button class="btn sec sm" onclick="hLobby()">👥 اللاعبين</button><button class="btn sec sm" onclick="location.href=DIR">🏠 الواجهة الرئيسية</button></div>`;
     else h+=`<div class="card center mut">انتظر المضيف يبدأ لعبة جديدة 🔥</div>`;
-    $app.innerHTML=h;return}
+    setHTML(h);return}
   // choose / draw / reveal
   const dr=S.drawer===myPid,myCard=CARD&&CARD.tn===S.tn?CARD:null;
   const gMe=(S.guessed||[]).includes(myPid),key=[S.phase,S.tn,dr,gMe,!!(myCard&&myCard.word),!!(myCard&&myCard.choices),!!me,isHost].join('|');
@@ -186,7 +186,7 @@ function render(){
   else if(S.phase==='reveal')wordBar=`<span class="mut small">الكلمة كانت:</span> <span class="word me">${esc(S.word)}</span>`;
   const rvTxt=(S.lastGain||[]).length?'🎉 '+(S.lastGain||[]).map(g=>esc(nameOf(g[0]))+' +'+g[1]).join(' · '):'😅 محد عرفها';
   if(key===window._lk&&document.getElementById('side')){document.getElementById('wb').innerHTML=wordBar;document.getElementById('side').innerHTML=chatHTML()+scoresHTML();const rv=document.getElementById('rv');if(rv)rv.innerHTML=rvTxt;const ch2=document.getElementById('chat');if(ch2)ch2.scrollTop=ch2.scrollHeight;return}
-  window._lk=key;
+  window._lk=key;window._lh=null;
   h+=`<div class="bar"><div class="small mut">جولة ${S.round}/${S.rounds} · ✏️ ${esc(nameOf(S.drawer))}</div><div id="wb">${wordBar}</div><div class="tm" id="tm">${S.phase==='reveal'?'⏱':timerTxt()}</div></div>`;
   h+=`<div class="game"><div><div class="card" style="padding:8px">`;
   if(S.phase==='choose'&&dr&&myCard&&myCard.choices)h+=`<div class="center"><h2>اختر الكلمة اللي بترسمها</h2><div class="choice">${myCard.choices.map((w,i)=>`<button class="btn ${i?'sec':''}" onclick="pick(${i})">${esc(w)}</button>`).join('')}</div></div>`;
@@ -206,6 +206,7 @@ function render(){
   const ch=document.getElementById('chat');if(ch)ch.scrollTop=ch.scrollHeight;
   const gi=document.getElementById('gi');if(gi){gi.value=gv;gi.addEventListener('keydown',e=>{if(e.key==='Enter')guess()});if(focusIn)gi.focus()}
 }
+function setHTML(h){if(h===window._lh)return;window._lh=h;const keep={};['hn','nm','gi'].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=[e.value,document.activeElement===e]});$app.innerHTML=h;for(const id in keep){const e=document.getElementById(id);if(e){e.value=keep[id][0];if(keep[id][1])e.focus()}}}
 function guess(){const i=document.getElementById('gi');if(!i)return;const t=i.value.trim().slice(0,30);if(!t)return;i.value='';sendUp({t:'g',text:t});i.focus()}
 function pick(i){sendUp({t:'pick',i})}
 function joinHTML(){return `<div class="card center" style="max-width:440px;margin:20px auto"><h2>🎨 ارسم وخمّن</h2><p class="mut">اكتب اسمك وادخل</p><input id="nm" maxlength="16" placeholder="اسمك" value="${esc(myName)}" autocomplete="off"><div style="height:10px"></div><button class="btn" onclick="pJoin()">دخول</button><p class="small mut">الكود: ${esc(ROOM)}</p></div>`}
