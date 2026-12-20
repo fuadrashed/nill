@@ -190,7 +190,7 @@ function render(){
   h+=`<div class="bar"><div class="small mut">جولة ${S.round}/${S.rounds} · ✏️ ${esc(nameOf(S.drawer))}</div><div id="wb">${wordBar}</div><div class="tm" id="tm">${S.phase==='reveal'?'⏱':timerTxt()}</div></div>`;
   h+=`<div class="game"><div><div class="card" style="padding:8px">`;
   if(S.phase==='choose'&&dr&&myCard&&myCard.choices)h+=`<div class="center"><h2>اختر الكلمة اللي بترسمها</h2><div class="choice">${myCard.choices.map((w,i)=>`<button class="btn ${i?'sec':''}" onclick="pick(${i})">${esc(w)}</button>`).join('')}</div></div>`;
-  else{h+=`<canvas id="cv"></canvas>`;
+  else{h+=`<canvas id="cv" role="img" aria-label="لوحة الرسم"></canvas>`;
     if(dr&&S.phase==='draw')h+=`<div class="tools">${COLORS.map(c=>`<span class="sw" data-c="${c}" style="background:${c}" onclick="setColor('${c}')"></span>`).join('')}</div>
       <div class="tools">${SIZES.map((s,i)=>`<button class="tb" data-s="${i}" onclick="setSize(${i})"><span style="display:inline-block;width:${s/1.4+4}px;height:${s/1.4+4}px;border-radius:50%;background:#fff;vertical-align:middle"></span></button>`).join('')}
       <button class="tb" id="erb" onclick="setEr()">🧽 ممحاة</button><button class="tb" onclick="undo()">↩️ تراجع</button><button class="tb" onclick="clearAll()">🗑️ مسح الكل</button></div>`;
