@@ -1,0 +1,1 @@
+{"rewrites":[{"source":"/family","destination":"/index.html"},{"source":"/family/","destination":"/index.html"},{"source":"/family/:path*","destination":"/:path*"}]}
