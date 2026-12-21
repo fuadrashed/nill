@@ -60,6 +60,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l
 </div>
 <script>
 "use strict";
+window.addEventListener('error',e=>{const d=document.getElementById('errbox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errbox'}));d.style.cssText='position:fixed;bottom:40px;left:8px;right:8px;background:#7f1d1d;color:#fff;padding:8px;border-radius:10px;font-size:12px;direction:ltr;z-index:99';d.textContent='⚠️ '+e.message+' @'+(e.lineno||'')});
 const CFG={grp:'%GRP%',topic:'%TOPIC%',pref:'%PREF%',snd:'%SND%'};
 // ================= world constants =================
 const D=[1,-1],WALLZ=[-54,54],PZ=[-57.5,57.5],KEEPZ=[-66,66];
