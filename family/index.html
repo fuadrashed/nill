@@ -209,6 +209,7 @@ function hostStart(room,fresh){
   if(!fresh){try{const sv=localStorage.getItem('fam_host_'+room);if(sv)H=JSON.parse(sv)}catch(e){}}
   if(!H)H=newHost(room);
   H.kicked=H.kicked||[];
+  if(!H.me)H.me={pid:'h'+rid(),key:rid()};
   H.players.forEach(p=>{p.online=false;p.seen=0});
   if(H.phase==='question'){H.deadline=Date.now()+H.settings.secs*1000}
   if(H.phase==='reveal'){H.revealUntil=Date.now()+1500}
@@ -246,6 +247,7 @@ function hostMsg(m){
 let lastPresence=0;
 function hostTick(){
   if(!H)return; const now=Date.now();
+  {const hp=H.me&&H.players.find(p=>p.pid===H.me.pid);if(hp){hp.seen=now;hp.online=true}}
   if(now-lastPresence>2000){lastPresence=now;let ch=false;H.players.forEach(p=>{if(p.online&&now-(p.seen||0)>14000){p.online=false;ch=true}});if(ch)broadcast();else if(now-lastPub>8000)publishState()}
   if(H.phase==='question'&&now>=H.deadline)finishQ(-1);
   else if(H.phase==='reveal'&&now>=H.revealUntil)nextQ();
@@ -334,7 +336,8 @@ function copyLink(){const l=BASE+'?room='+H.room;(navigator.clipboard?navigator.
 function renderHost(){
   if(!H)return; const s=pub();
   const st = H.status==='ok'?'<span class="pill ok">● متصل · كود '+H.room+'</span>':H.status==='bad'?'<span class="pill bad" title="'+esc(H.err||'')+'">انقطع الاتصال… نعيد المحاولة</span>':'<span class="pill">جاري الاتصال…</span>';
-  let h=header(st), side=boardHTML(s,null);
+  const hMe=H.me&&H.players.some(p=>p.pid===H.me.pid)?H.me.pid:null;
+  let h=header(st), side=boardHTML(s,hMe);
   const link=BASE+'?room='+H.room;
   TIMER_ON=false;
   if(H.phase==='lobby'){
@@ -344,6 +347,7 @@ function renderHost(){
         <div class="link">${esc(link)}</div>
         <div class="ctrl"><button class="btn sec" id="cpy" onclick="copyLink()">نسخ الرابط</button>
         <a class="btn sec" style="text-decoration:none;display:block" target="_blank" href="https://wa.me/?text=${encodeURIComponent('👨‍👩‍👧‍👦 مسابقة قروب العائلة\nادخل واكتب اسمك:\n'+link)}">واتساب</a></div></div>
+      ${hMe?`<div class="card center small">✅ أنت داخل كلاعب — لما يجي دورك تجاوب من هنا</div>`:`<div class="card center"><h3>تبي تلعب معهم؟</h3><div style="display:flex;gap:8px"><input id="qhn" maxlength="20" placeholder="اسمك" value="${esc(localStorage.getItem('fam_name')||'')}" onkeydown="if(event.key==='Enter')qHostJoin()"><button class="btn sm" style="width:auto;white-space:nowrap" onclick="qHostJoin()">ادخل كلاعب</button></div></div>`}
       <div class="card"><h3>اللاعبين (${ps.length})</h3><div class="chips">${ps.map(p=>`<span class="chip"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)}<span class="x" onclick="kick('${p.pid}')">✕</span></span>`).join('')||'<span class="mut">بانتظار اللاعبين يدخلون…</span>'}</div></div>
       <button class="btn gr" onclick="startGame()" ${ps.length<2?'disabled':''}>🚀 ابدأ المسابقة</button>
     </div><div><div class="card"><h3>الإعدادات</h3>
@@ -361,7 +365,8 @@ function renderHost(){
     </div></div><div>${side}</div></div>`;
   } else if(H.phase==='question'||H.phase==='reveal'){
     TIMER_ON=H.phase==='question'; TIMER_DEADLINE=H.deadline; TIMER_TOTAL=H.settings.secs*1000;
-    h+=`<div class="main"><div>${questionHTML(s,false,null)}
+    const myQ=hMe&&activePid()===hMe&&H.phase==='question';
+    h+=`<div class="main"><div>${myQ?'<div class="center" style="font-weight:900;color:var(--gold);margin-bottom:6px">🎯 دورك! جاوب الحين</div>':''}${questionHTML(s,myQ,null)}
       <div class="ctrl"><button class="btn sec sm" onclick="endTurnNow()">إنهاء دور اللاعب</button></div></div><div>${side}</div></div>`;
   } else if(H.phase==='turnDone'){
     const lt=H.lastTurn||{};
@@ -384,7 +389,9 @@ function renderHost(){
   if(H.phase==='lobby')h+=`<div class="ctrl"><button class="btn sec sm" onclick="location.href=BASE">🏠 الواجهة الرئيسية</button></div>`;
   else if(H.phase!=='champion')h+=`<div class="ctrl"><button class="btn sec sm" onclick="goHome()">🏠 مسابقة جديدة (الواجهة الرئيسية)</button></div>`;
   $app.innerHTML=h;
+  const o=document.getElementById('opts');if(o&&hMe&&activePid()===hMe&&H.phase==='question')o.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)hostMsg({t:'ans',choice:Number(b.dataset.i),qn:H.qNum,round:H.round,pid:H.me.pid,key:H.me.key})});
 }
+function qHostJoin(){const e=document.getElementById('qhn'),n=(e&&e.value||'').trim().slice(0,20);if(!n){e&&e.focus();return}localStorage.setItem('fam_name',n);hostMsg({t:'join',name:n,pid:H.me.pid,key:H.me.key})}
 
 // ================= PLAYER =================
 let S=null, me={pid:'',name:'',key:''}, pmq=null, picked=null, pickedKey='', joined=false, pStatus='', lastStateAt=0;
