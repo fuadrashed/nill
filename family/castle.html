@@ -354,10 +354,11 @@ function render(){
   if(S.phase==='lobby'){lastShell='';let h='';
     if(isHost){const link=DIR+'castle.html?r='+S.room,wa='https://wa.me/?text='+encodeURIComponent('🏰 حرب القلاع — قروب '+CFG.grp+'\nادخل واكتب اسمك:\n'+link);
       h+=`<div class="card center"><h3>أرسل الرابط</h3><div class="code">${esc(S.room)}</div><div class="link">${esc(link)}</div><div class="row2"><button class="btn sec sm" id="cpy" onclick="copyLink()">نسخ الرابط</button><a class="btn sec sm" style="text-decoration:none;text-align:center" href="${wa}" target="_blank">واتساب</a></div></div>
+      <button class="btn" style="position:sticky;top:8px;z-index:20;font-size:22px;box-shadow:0 6px 20px rgba(0,0,0,.5)" onclick="hStart()">🏰 ابدأ الحرب</button><div style="height:10px"></div>
       ${m?'':`<div class="card center"><h3>تبي تلعب معهم؟</h3><div class="row2"><input id="hn" maxlength="16" placeholder="اسمك" value="${esc(localStorage.getItem(CFG.pref+'name')||'')}" onkeydown="if(event.key==='Enter')hJoin()"><button class="btn sm" onclick="hJoin()">ادخل كلاعب</button></div></div>`}
       <div class="card"><h3>الفريقين <span class="small mut">(⇄ تنقل لاعب)</span></h3>${teamCols(true)}<div style="height:8px"></div><button class="btn sec sm" onclick="hShuffle()">🔀 توزيع عشوائي</button></div>
       <div class="card center" style="font-size:20px;font-weight:900"><span style="color:${TEAMCSS[0]}">${TEAMI[0]} ${S.scores[0]}</span> — <span style="color:${TEAMCSS[1]}">${S.scores[1]} ${TEAMI[1]}</span></div>
-      <button class="btn" onclick="hStart()">🏰 ابدأ الحرب</button><div style="height:8px"></div><div class="row2"><button class="btn sec sm" onclick="hReset()">🔄 تصفير النتيجة</button><button class="btn sec sm" onclick="location.href=DIR">🏠 الواجهة الرئيسية</button></div><div style="height:10px"></div>`}
+      <div class="row2"><button class="btn sec sm" onclick="hReset()">🔄 تصفير النتيجة</button><button class="btn sec sm" onclick="location.href=DIR">🏠 الواجهة الرئيسية</button></div><div style="height:10px"></div>`}
     else if(watch&&!m)h+=`<div class="card center"><h2>👀 أنت تتفرج</h2><p class="mut">الحرب تطلع لك أول ما يبدأ المضيف</p><button class="btn sm" onclick="pPlay()">🎮 أبي ألعب</button></div>${teamCols(false)}<div style="height:10px"></div>`;
     else h+=`<div class="card center"><h2>هلا ${esc(myName)} 👋</h2><p class="mut">${m?'أنت في فريق <b style="color:'+TEAMCSS[m.team]+'">'+TEAMN[m.team]+'</b> — انتظر المضيف يبدأ':'جاري تسجيلك…'}</p></div>${teamCols(false)}<div style="height:10px"></div>`;
     h+=HOWTO;setHTML(h);return}
