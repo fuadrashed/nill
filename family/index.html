@@ -507,12 +507,16 @@ function landing(){
     <button class="btn" onclick="location.href='war.html?new=1'">⚔️ أنا المضيف — أنشئ معركة</button>
     ${localStorage.getItem('famwar_last')?`<div style="height:10px"></div><button class="btn sec" onclick="location.href='war.html?host=${esc(localStorage.getItem('famwar_last'))}'">↩ ارجع للمعركة (كود ${esc(localStorage.getItem('famwar_last'))})</button>`:''}
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <h2>🏰 حرب القلاع</h2><p class="mut">كل فريق في قلعته، ترمون بالدور من ورا المدفع — اقضِ على الفريق الخصم 💣</p>
+    <button class="btn" onclick="location.href='castle.html?new=1'">🏰 أنا المضيف — أنشئ حرب</button>
+    ${localStorage.getItem('famcastle_last')?`<div style="height:10px"></div><button class="btn sec" onclick="location.href='castle.html?host=${esc(localStorage.getItem('famcastle_last'))}'">↩ ارجع للحرب (كود ${esc(localStorage.getItem('famcastle_last'))})</button>`:''}
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
     <h2>🎨 ارسم وخمّن</h2><p class="mut">واحد يرسم كلمة سرية والباقين يخمّنون — مع ممحاة وتراجع وألوان</p>
     <button class="btn" onclick="location.href='draw.html?new=1'">🎨 أنا المضيف — أنشئ لعبة رسم</button>
     ${localStorage.getItem('famdraw_last')?`<div style="height:10px"></div><button class="btn sec" onclick="location.href='draw.html?host=${esc(localStorage.getItem('famdraw_last'))}'">↩ ارجع للعبة الرسم (كود ${esc(localStorage.getItem('famdraw_last'))})</button>`:''}
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="6" placeholder="الكود">
-    <div style="height:10px"></div><button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{4}$/.test(c))location.href='?room='+c;else if(/^\\d{5}$/.test(c))location.href='war.html?r='+c;else if(/^\\d{6}$/.test(c))location.href='draw.html?r='+c">دخول كلاعب</button>
+    <p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="7" placeholder="الكود">
+    <div style="height:10px"></div><button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{4}$/.test(c))location.href='?room='+c;else if(/^\\d{5}$/.test(c))location.href='war.html?r='+c;else if(/^\\d{6}$/.test(c))location.href='draw.html?r='+c;else if(/^\\d{7}$/.test(c))location.href='castle.html?r='+c">دخول كلاعب</button>
   </div>`;
   $app.innerHTML=h;
 }
