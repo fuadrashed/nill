@@ -35,6 +35,7 @@ function spyHostStart(room,fresh){
   G=null;
   if(!fresh){try{const sv=localStorage.getItem('famspy_host_'+room);if(sv)G=JSON.parse(sv)}catch(e){}}
   if(!G)G=spyNew(room);
+  if(!G.me)G.me={pid:'h'+rid(),key:rid()};
   G.players.forEach(p=>{p.online=false;p.seen=0});
   history.replaceState(null,'','?spy='+room);
   G.status='connecting';
@@ -70,6 +71,7 @@ function spyMsg(m){
 }
 function spyTick(){
   if(!G)return;const now=Date.now();
+  const hp=G.me&&G.players.find(p=>p.pid===G.me.pid);if(hp){hp.seen=now;hp.online=true}
   if(now-gLastPres>2000){gLastPres=now;let ch=false;G.players.forEach(p=>{if(p.online&&now-(p.seen||0)>14000){p.online=false;ch=true}});if(ch)spyBroadcast();else if(now-gLastPub>8000)spyPublish()}
   if(G.phase==='discuss'&&now>=G.endsAt)spyStartVote();
   else if(G.phase==='vote'&&now>=G.endsAt)spyEndVote();
@@ -140,6 +142,7 @@ function spyRender(){
     h+=`<div class="main"><div>
       <div class="card center"><h3>🕵️ مين الجاسوس — أرسل الرابط</h3><div class="big">${G.room}</div><div class="link">${esc(link)}</div>
       <div class="ctrl"><button class="btn sec" id="scpy" onclick="spyCopy()">نسخ الرابط</button><a class="btn sec" style="text-decoration:none;display:block" target="_blank" href="https://wa.me/?text=${encodeURIComponent('🕵️ مين الجاسوس — قروب العائلة\nادخل واكتب اسمك:\n'+link)}">واتساب</a></div></div>
+      ${spyMe()?`<div class="card center small">✅ أنت داخل كلاعب باسم <b>${esc((G.players.find(p=>p.pid===G.me.pid)||{}).name)}</b> — بتطلع لك كلمتك هنا</div>`:`<div class="card center"><h3>تبي تلعب معهم؟</h3><div style="display:flex;gap:8px"><input id="shn" maxlength="20" placeholder="اسمك" value="${esc(localStorage.getItem('fam_name')||'')}" onkeydown="if(event.key==='Enter')spyHostJoin()"><button class="btn sm" style="width:auto;white-space:nowrap" onclick="spyHostJoin()">ادخل كلاعب</button></div></div>`}
       <div class="card"><h3>اللاعبين (${ps.length})</h3><div class="chips">${ps.map(p=>`<span class="chip"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)} <small class="mut">${p.score||0}</small><span class="x" onclick="spyKick('${p.pid}')">✕</span></span>`).join('')||'<span class="mut">بانتظار اللاعبين…</span>'}</div></div>
       <button class="btn gr" onclick="spyStartRound()" ${ps.filter(p=>p.online).length<3?'disabled':''}>🕵️ ابدأ ${G.round?'جولة جديدة':'اللعبة'}</button>
     </div><div><div class="card"><h3>الإعدادات</h3>
@@ -153,19 +156,21 @@ function spyRender(){
     h+=`<div class="card center"><div class="mut">الجولة ${G.round} · الفئة: <b>${esc(G.cat)}</b></div><h2 style="margin-top:8px">🎤 وقت النقاش</h2>
       <p class="mut">كل واحد يقول تلميح عن الكلمة بدون ما يقولها</p>${spyTimerHTML(s)}
       <div class="ctrl"><button class="btn gr" onclick="spyStartVote()">🗳️ ابدأ التصويت الحين</button></div>
-      <p class="small mut">أنت المضيف: الكلمة والجاسوس مخفيين عنك عشان تلعب معهم لو دخلت كلاعب من جوالك.</p></div>${spyScoreHTML(s,null)}`;
+</div>${spyScoreHTML(s,spyMe())}`;if(spyMine())h=h.replace('<div class="card center"><div class="mut">الجولة',spyCardHTML(spyMineCard())+'<div class="card center"><div class="mut">الجولة');
   }else if(G.phase==='vote'){
     TIMER_ON=true;TIMER_DEADLINE=G.endsAt;TIMER_TOTAL=45000;
     const vot=G.roundPids.map(id=>G.players.find(p=>p.pid===id)).filter(Boolean);
     h+=`<div class="card center"><h2>🗳️ التصويت</h2>${spyTimerHTML(s)}<p class="mut">صوّت ${Object.keys(G.votes).length} من ${vot.length}</p>
       <div class="chips" style="justify-content:center">${vot.map(p=>`<span class="chip">${G.votes[p.pid]?'✅':'⏳'} ${esc(p.name)}</span>`).join('')}</div>
       <div class="ctrl"><button class="btn sec" onclick="spyEndVote()">إنهاء التصويت</button></div></div>`;
+    if(spyMine())h+=G.votes[G.me.pid]?`<div class="card center">✅ صوّتك وصل على <b>${esc(spyName(s,G.votes[G.me.pid]))}</b></div>`:`<div class="card center"><h2>🗳️ صوّت أنت: مين الجاسوس؟</h2><div class="opts">${vot.filter(p=>p.pid!==G.me.pid).map(p=>`<button class="opt can" onclick="spyHostVote('${p.pid}')">${esc(p.name)}</button>`).join('')}</div></div>`;
   }else if(G.phase==='guess'){
     TIMER_ON=true;TIMER_DEADLINE=G.endsAt;TIMER_TOTAL=30000;
     h+=`<div class="card center"><h2>🎯 انكشف الجاسوس!</h2><div style="font-size:22px;color:var(--rd)">${esc(spyName(s,G.accused))}</div>
       <p class="mut">عنده فرصة أخيرة يخمّن الكلمة…</p>${spyTimerHTML(s)}</div>${spyTallyHTML(s)}`;
+    if(spyMine()&&G.accused===G.me.pid&&G.spyPids.includes(G.me.pid))h+=`<div class="card center"><h2 style="color:#fecaca">انكشفت! 😬 وش الكلمة؟</h2><div class="opts">${G.guessOpts.map((w,i)=>`<button class="opt can" onclick="spyHostGuess(${i})">${esc(w)}</button>`).join('')}</div></div>`;
   }else if(G.phase==='result'){
-    h+=spyResultHTML(s,null)+spyTallyHTML(s)+`<div class="ctrl"><button class="btn gr" onclick="spyNext()">➡ الجولة التالية</button></div>`+spyScoreHTML(s,null);
+    h+=spyResultHTML(s,spyMine()?G.me.pid:null)+spyTallyHTML(s)+`<div class="ctrl"><button class="btn gr" onclick="spyNext()">➡ الجولة التالية</button></div>`+spyScoreHTML(s,spyMe());
   }
   if(G.phase!=='lobby')h+=`<div class="ctrl"><button class="btn sec sm" onclick="goHome()">🏠 الواجهة الرئيسية</button></div>`;
   else h+=`<div class="ctrl"><button class="btn sec sm" onclick="location.href=BASE">🏠 الواجهة الرئيسية</button></div>`;
@@ -211,3 +216,20 @@ function spyBind(){
 }
 
 function spyCopy(){const l=BASE+'?room='+G.room;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>{const b=document.getElementById('scpy');if(b)b.textContent='تم النسخ ✔'}).catch(()=>prompt('انسخ الرابط:',l))}
+
+// ---- host plays too / spectators
+function spyMe(){return G&&G.me&&G.players.some(p=>p.pid===G.me.pid)?G.me.pid:null}
+function spyMine(){return !!(spyMe()&&G.round>0&&(G.roundPids||[]).includes(G.me.pid))}
+function spyMineCard(){const sp=G.spyPids.includes(G.me.pid);return{spy:sp,cat:G.cat,word:sp?null:G.word}}
+function spyHostJoin(){const e=document.getElementById('shn'),n=(e&&e.value||'').trim().slice(0,20);if(!n){e&&e.focus();return}localStorage.setItem('fam_name',n);spyMsg({t:'join',name:n,pid:G.me.pid,key:G.me.key})}
+function spyHostVote(tg){spyMsg({t:'vote',target:tg,pid:G.me.pid,key:G.me.key})}
+function spyHostGuess(i){spyMsg({t:'guess',word:G.guessOpts[i],pid:G.me.pid,key:G.me.key})}
+function spyCardHTML(c){return c.spy?`<div class="card center" style="background:rgba(80,10,10,.75);border-color:#ef4444"><div style="font-size:54px">🕵️</div><h2 style="color:#fecaca">أنت الجاسوس!</h2><div>الفئة: <b>${esc(c.cat)}</b></div><p class="small" style="color:#fecaca">ما تعرف الكلمة — اسمعهم وجاري الكلام عشان ما تنكشف 😏</p></div>`
+  :`<div class="card center"><div class="mut">الفئة: ${esc(c.cat)}</div><div class="mut" style="margin-top:8px">كلمتك السرية</div><div style="font-size:42px;font-weight:900;color:var(--gold);margin:6px 0">${esc(c.word)}</div><p class="small mut">لا تقولها! قل تلميح يوضح إنك تعرفها، بس لا يكشفها للجاسوس</p></div>`}
+function spySpecHTML(s){let h=`<div class="card center small">👀 أنت تتفرج <button class="btn sec sm" style="margin-top:8px" onclick="doPlay()">🎮 أبي ألعب</button></div>`;TIMER_ON=false;
+  if(s.phase==='lobby')h+=`<div class="card center"><div style="font-size:48px">🕵️</div><h2>مين الجاسوس؟</h2><p class="mut">انتظر المضيف يبدأ الجولة</p></div><div class="card"><h3>اللاعبين (${s.players.filter(p=>!p.spec).length})</h3><div class="chips">${s.players.map(p=>`<span class="chip"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)}</span>`).join('')}</div></div>`+(s.round?spyScoreHTML(s,null):'');
+  else if(s.phase==='discuss'){TIMER_ON=true;TIMER_DEADLINE=s._dl;TIMER_TOTAL=s.settings.mins*60000;h+=`<div class="card center"><div class="mut">الجولة ${s.round} · الفئة: <b>${esc(s.cat)}</b></div><h2>🎤 وقت النقاش</h2><p class="mut">الكلمة سرّية — حاول تعرف مين الجاسوس من كلامهم 😏</p>${spyTimerHTML(s)}</div>`+spyScoreHTML(s,null)}
+  else if(s.phase==='vote'){TIMER_ON=true;TIMER_DEADLINE=s._dl;TIMER_TOTAL=45000;const v=s.players.filter(p=>(s.roundPids||[]).includes(p.pid));h+=`<div class="card center"><h2>🗳️ يصوّتون…</h2>${spyTimerHTML(s)}<div class="chips" style="justify-content:center">${v.map(p=>`<span class="chip">${(s.voted||[]).includes(p.pid)?'✅':'⏳'} ${esc(p.name)}</span>`).join('')}</div></div>`}
+  else if(s.phase==='guess'){TIMER_ON=true;TIMER_DEADLINE=s._dl;TIMER_TOTAL=30000;h+=`<div class="card center"><h2>🎯 انكشف ${esc(spyName(s,s.accused))}!</h2><p class="mut">يحاول يخمّن الكلمة…</p>${spyTimerHTML(s)}</div>`+spyTallyHTML(s)}
+  else if(s.phase==='result')h+=spyResultHTML(s,null)+spyTallyHTML(s)+spyScoreHTML(s,null);
+  return h}

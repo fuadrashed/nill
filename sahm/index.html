@@ -392,18 +392,22 @@ function playerStart(room){
   me.key=sessionStorage.getItem('sahm_key')||rid(); sessionStorage.setItem('sahm_key',me.key);
   me.name=localStorage.getItem('sahm_name')||'';
   me.room=room;
-  if(sessionStorage.getItem('sahm_joined_'+room)&&me.name){joined=true;pStatus='connecting';pConnect()}
+  me.watch=sessionStorage.getItem('sahm_watch_'+room)==='1';
+  if(sessionStorage.getItem('sahm_joined_'+room)&&me.name){joined=true;me.watch=false;pStatus='connecting';pConnect()}
+  else if(me.watch){pStatus='connecting';pConnect()}
   renderPlayer();
 }
 function doJoin(){
   const v=(document.getElementById('nm').value||'').trim().slice(0,20);
   if(!v){document.getElementById('nm').focus();return}
-  me.name=v; localStorage.setItem('sahm_name',v); sessionStorage.setItem('sahm_joined_'+me.room,'1'); joined=true; pStatus='connecting'; renderPlayer(); beep(true); pConnect();
+  me.name=v; localStorage.setItem('sahm_name',v); sessionStorage.setItem('sahm_joined_'+me.room,'1'); joined=true; pStatus='connecting'; me.watch=false; sessionStorage.removeItem('sahm_watch_'+me.room); renderPlayer(); beep(true); if(pmq)up({t:'join',name:me.name}); else pConnect();
 }
+function doWatch(){me.watch=true;joined=false;sessionStorage.setItem('sahm_watch_'+me.room,'1');pStatus='connecting';renderPlayer();if(!pmq)pConnect()}
+function doPlay(){me.watch=false;sessionStorage.removeItem('sahm_watch_'+me.room);renderPlayer()}
 function up(obj){if(pmq&&pmq.connected)pmq.publish(TOPIC(me.room)+'/up',JSON.stringify(Object.assign({pid:me.pid,key:me.key},obj)),{qos:1})}
 function pConnect(){
   pmq=mqConnect();
-  pmq.on('connect',()=>{pStatus='wait';pmq.subscribe(TOPIC(me.room)+'/state',{qos:1});pmq.subscribe(TOPIC(me.room)+'/card/'+me.key,{qos:1});up({t:'join',name:me.name});renderPlayer()});
+  pmq.on('connect',()=>{pStatus='wait';pmq.subscribe(TOPIC(me.room)+'/state',{qos:1});pmq.subscribe(TOPIC(me.room)+'/card/'+me.key,{qos:1});if(!me.watch)up({t:'join',name:me.name});renderPlayer()});
   pmq.on('reconnect',()=>{pStatus='lost';renderPlayer()});
   pmq.on('offline',()=>{pStatus='lost';renderPlayer()});
   pmq.on('error',()=>{});
@@ -415,12 +419,12 @@ function pConnect(){
     const inList=S.players.some(p=>p.pid===me.pid);
     if((S.kicked||[]).includes(me.pid)){pStatus='kicked';joined=false;sessionStorage.removeItem('sahm_joined_'+me.room);renderPlayer();try{pmq.end(true)}catch(e){}return}
     pStatus='ok';
-    if(!inList&&Date.now()-(window._lastJoin||0)>3000){window._lastJoin=Date.now();up({t:'join',name:me.name})}
+    if(!inList&&joined&&!me.watch&&Date.now()-(window._lastJoin||0)>3000){window._lastJoin=Date.now();up({t:'join',name:me.name})}
     onState(prev);
   });
-  setInterval(()=>{up({t:'hb'});
-    if(joined&&pStatus==='ok'&&Date.now()-lastStateAt>25000){pStatus='nohost';renderPlayer()}
-    if(joined&&pStatus==='wait'&&!S&&Date.now()-(window._connAt||Date.now())>8000){pStatus='nohost';renderPlayer()}
+  setInterval(()=>{if(joined&&!me.watch)up({t:'hb'});
+    if((joined||me.watch)&&pStatus==='ok'&&Date.now()-lastStateAt>25000){pStatus='nohost';renderPlayer()}
+    if((joined||me.watch)&&pStatus==='wait'&&!S&&Date.now()-(window._connAt||Date.now())>8000){pStatus='nohost';renderPlayer()}
   },4000);
   window._connAt=Date.now();
 }
@@ -442,10 +446,10 @@ function renderPlayer(){
   const st = pStatus==='ok'?'<span class="pill ok">● متصل</span>':(pStatus==='connecting'||pStatus==='wait')?'<span class="pill">جاري الدخول…</span>':pStatus==='nohost'?'<span class="pill bad">المضيف مو فاتح</span>':pStatus==='lost'?'<span class="pill bad">انقطع… نعيد الاتصال</span>':'';
   let h=header(st); TIMER_ON=false;
   if(pStatus==='kicked'){ $app.innerHTML=h+`<div class="card center"><h2>تم إخراجك من المسابقة</h2></div>`; return }
-  if(!joined){
+  if(!joined&&!me.watch){
     h+=`<div class="card center" style="max-width:460px;margin:30px auto"><h2>أهلاً فيك 👋</h2><p class="mut">اكتب اسمك وادخل اللعبة</p>
       <input id="nm" maxlength="20" placeholder="اسمك" value="${esc(me.name)}" autocomplete="off">
-      <div style="height:12px"></div><button class="btn" onclick="doJoin()">دخول</button>
+      <div style="height:12px"></div><button class="btn" onclick="doJoin()">🎮 ادخل كلاعب</button><div style="height:8px"></div><button class="btn sec" onclick="doWatch()">👀 تفرّج بس</button>
       <p class="small mut">الكود: ${esc(me.room)}</p></div>`;
     $app.innerHTML=h; const i=document.getElementById('nm'); i.addEventListener('keydown',e=>{if(e.key==='Enter')doJoin()}); return;
   }
@@ -453,11 +457,13 @@ function renderPlayer(){
     h+=`<div class="card center"><h2>${pStatus==='nohost'?'ما لقينا المسابقة':'جاري الدخول…'}</h2><p class="mut">${pStatus==='nohost'?'تأكد إن المضيف فاتح صفحة المسابقة — نحاول مرة ثانية تلقائياً':'لحظات'}</p></div>`;
     $app.innerHTML=h; return;
   }
+  if(me.watch&&S.mode==='spy'){h+=spySpecHTML(S);$app.innerHTML=h;return}
   if(S.mode==='spy'){h+=spyPlayerHTML();$app.innerHTML=h;spyBind();return}
   const mine=S.players.find(p=>p.pid===me.pid)||{};
   const side=boardHTML(S,me.pid);
   let note='';
-  if(mine.spec)note=`<div class="card center mut">المسابقة بدأت قبل دخولك — تقدر تتابع 👀</div>`;
+  if(me.watch)note=`<div class="card center mut">👀 أنت تتفرج <button class="btn sec sm" style="margin-top:8px" onclick="doPlay()">🎮 أبي ألعب</button></div>`;
+  else if(mine.spec)note=`<div class="card center mut">المسابقة بدأت قبل دخولك — تقدر تتابع 👀</div>`;
   else if(mine.out&&S.phase!=='champion')note=`<div class="card center mut">خرجت من المسابقة — تابع مع الشباب 👀</div>`;
   if(S.phase==='lobby'){
     const ps=S.players.filter(p=>!p.spec);
