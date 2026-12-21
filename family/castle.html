@@ -13,7 +13,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#070b1e}html,body{margin:0;color:var(--tx);font-family:Tajawal,system-ui,sans-serif;min-height:100%}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.55)),url('bg-night.jpg') 74% 30%/cover no-repeat}
-.wrap{position:relative;max-width:1100px;margin:0 auto;padding:10px}
+.wrap{position:relative;max-width:1100px;margin:0 auto;padding:10px 10px 56px}
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .logo{font-size:22px;font-weight:900}.logo b{color:var(--gold)}
 .pill{font-size:12px;padding:4px 10px;border-radius:20px;background:rgba(0,0,0,.45);border:1px solid var(--line)}
@@ -144,13 +144,14 @@ function initScene(){
     const tint=TEAMC[t];
     for(let s=0;s<6;s++){const m=new THREE.Mesh(new THREE.BoxGeometry(4.9,SEGH*SEGMAX,2),M(stone[s%2]));m.position.set(SEGX[s],SEGH*SEGMAX/2,WALLZ[t]);scene.add(m);
       const cren=new THREE.Group();for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.BoxGeometry(1,1,2),M(0x9c968a));c.position.set(-1.6+k*1.6,.5,0);cren.add(c)}m.add(cren);cren.position.y=SEGH*SEGMAX/2;m.userData.cren=cren;walls[t].push(m)}
-    for(const sx of [-17.5,17.5]){const tw=new THREE.Mesh(new THREE.CylinderGeometry(2.8,3.1,12,12),M(0xa8a296));tw.position.set(sx,6,WALLZ[t]);scene.add(tw);
-      const rf=new THREE.Mesh(new THREE.ConeGeometry(3.4,5,12),M(tint));rf.position.set(sx,14.5,WALLZ[t]);scene.add(rf);
+    for(const sx of [-23,23]){const tw=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.7,12,12),M(0xa8a296));tw.position.set(sx,6,WALLZ[t]);scene.add(tw);
+      const rf=new THREE.Mesh(new THREE.ConeGeometry(3,5,12),M(tint));rf.position.set(sx,14.5,WALLZ[t]);scene.add(rf);
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,4,6),M(0xeeeeee));pole.position.set(sx,19,WALLZ[t]);scene.add(pole);
       const fl=new THREE.Mesh(new THREE.PlaneGeometry(3,1.8),new THREE.MeshLambertMaterial({color:tint,side:THREE.DoubleSide}));fl.position.set(sx+1.5,20,WALLZ[t]);scene.add(fl);flags.push(fl)}
+    for(const sx of[-19.2,19.2]){const sw=new THREE.Mesh(new THREE.BoxGeometry(4.6,SEGH*SEGMAX,2),M(0xa8a296));sw.position.set(sx,SEGH*SEGMAX/2,WALLZ[t]);scene.add(sw)}
     const keep=new THREE.Mesh(new THREE.BoxGeometry(22,16,8),M(0x9f9a8e));keep.position.set(0,8,KEEPZ[t]);scene.add(keep);
     const kr=new THREE.Mesh(new THREE.ConeGeometry(9,7,4),M(tint));kr.rotation.y=Math.PI/4;kr.position.set(0,19.5,KEEPZ[t]);scene.add(kr);
-    const floor=new THREE.Mesh(new THREE.BoxGeometry(34,.4,9),M(0x8a7a62));floor.position.set(0,.2,(WALLZ[t]+KEEPZ[t])/2);scene.add(floor);
+    const floor=new THREE.Mesh(new THREE.BoxGeometry(44,.4,9),M(0x8a7a62));floor.position.set(0,.2,(WALLZ[t]+KEEPZ[t])/2);scene.add(floor);
   }
   // cannon (one, moved to active shooter)
   const cannon=new THREE.Group();const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.45,.6,3.2,14),M(0x2b2b2b));barrel.rotation.x=Math.PI/2;barrel.position.z=1.2;
@@ -228,7 +229,7 @@ function camUpdate(now){
 function landShot(ev){const big=ev.w!=='r';boomFx(ev.ix,ev.iy,ev.iz,big,ev.w==='f'?0xff5a00:0xffb21a);sBoom(big);
   if(ev.wch&&ev.wch.length){ev.wch.forEach(([t,s,hp])=>{if(R3.lastWalls)R3.lastWalls[t][s]=hp});syncWalls(R3.lastWalls);sWall()}
   if(ev.hits&&ev.hits.length){sHit();if(ev.hits.some(h=>h[0]===myPid))navigator.vibrate&&navigator.vibrate(200)}
-  R3.hold={until:performance.now()+1600,pos:new THREE.Vector3(ev.ix+14,ev.iy+12,ev.iz-D[ev.team]*16),look:new THREE.Vector3(ev.ix,ev.iy,ev.iz)}}
+  R3.hold={until:performance.now()+1600,pos:new THREE.Vector3(ev.ix+16,ev.iy+20,ev.iz-D[ev.team]*24),look:new THREE.Vector3(ev.ix,ev.iy,ev.iz)}}
 function onShot(ev){if(!R3){if(window._nogl)return;try{initScene()}catch(e){window._nogl=1;return}}const m=new THREE.Mesh(new THREE.SphereGeometry(WEP[ev.w].r,14,10),new THREE.MeshLambertMaterial({color:WEP[ev.w].col,emissive:ev.w==='f'?0xff3300:0x000000}));
   m.position.set(ev.x0,ev.y0,ev.z0);R3.scene.add(m);R3.shots.push({m,ev,t0:performance.now(),trail:true});sFire();R3.shake=.4}
 
