@@ -35,7 +35,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l
 .word{font-size:26px;font-weight:900;letter-spacing:6px;direction:rtl;color:#fff}
 .word.me{color:var(--gold);letter-spacing:1px}
 .tm{font-size:22px;font-weight:900;min-width:56px;text-align:center}
-.cvw{position:relative;width:min(100%,calc((100vh - 230px)*4/3));margin:0 auto}.gd{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;line-height:1;opacity:.22;filter:grayscale(1) contrast(1.4)}
+.cvw{position:relative;overflow:hidden;border-radius:14px;width:min(100%,calc((100vh - 230px)*4/3));margin:0 auto}.gd{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;line-height:1;opacity:.22;filter:grayscale(1) contrast(1.4)}
 #cv{display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;max-height:calc(100vh - 230px);object-fit:contain}
 .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:8px}
 .sw{width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.25);cursor:pointer}
@@ -106,7 +106,7 @@ function amDrawer(){return S&&S.drawer===myPid&&(S.phase==='draw'||S.phase==='ch
 // ---------- canvas ----------
 let cv=null,cx=null;
 function ensureCanvas(){cv=document.getElementById('cv');if(!cv)return;cx=cv.getContext('2d');if(cv.width!==CW){cv.width=CW;cv.height=CH}bindDraw();redraw();fitGuide()}
-function fitGuide(){const g=document.getElementById('gd');if(g&&cv)g.style.fontSize=Math.round(Math.min(cv.clientHeight,cv.clientWidth)*.78)+'px'}
+function fitGuide(){const g=document.getElementById('gd');if(g&&cv)g.style.fontSize=Math.round(Math.min(cv.clientHeight,cv.clientWidth)*.68)+'px'}
 window.addEventListener('resize',fitGuide);
 function redraw(){if(!cx)return;cx.fillStyle='#fff';cx.fillRect(0,0,CW,CH);strokes.forEach(st=>drawStroke(st,0))}
 function drawStroke(st,from){const p=st.p;if(!p||p.length<2)return;cx.strokeStyle=st.c;cx.fillStyle=st.c;cx.lineWidth=st.w;cx.lineCap='round';cx.lineJoin='round';
