@@ -267,7 +267,7 @@ function render(){
   const shell='game';
   if(lastShell!==shell){lastShell=shell;window._lh=null;
     $app.innerHTML=`<div class="bar" id="top"></div><div id="vw"><div class="ov t" id="ovt"></div><div class="ov c" id="ovc"></div><div class="ret" id="ret"></div></div><div id="ctl"></div><div style="height:8px"></div><div id="side"></div>`;
-    const r=initScene();document.getElementById('vw').appendChild(r.renderer.domElement);bindAim()}
+    let r;try{r=initScene()}catch(e){document.getElementById('vw').innerHTML='<div class="card center" style="margin:20px">⚠️ المتصفح ما شغّل الرسم ثلاثي الأبعاد<br><span class="small" style="direction:ltr">'+esc(e&&e.message||e)+'</span></div>';return}document.getElementById('vw').appendChild(r.renderer.domElement);bindAim()}
   if(!R3.lastWalls||S.phase!=='fly')R3.lastWalls=S.walls.map(a=>a.slice());
   if(!R3.shots.length)syncWalls(R3.lastWalls);
   syncPlayers();
