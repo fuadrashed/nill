@@ -35,7 +35,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l
 .word{font-size:26px;font-weight:900;letter-spacing:6px;direction:rtl;color:#fff}
 .word.me{color:var(--gold);letter-spacing:1px}
 .tm{font-size:22px;font-weight:900;min-width:56px;text-align:center}
-.cvw{position:relative}.gd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;line-height:1;opacity:.22;filter:grayscale(1) contrast(1.4)}
+.cvw{position:relative;width:min(100%,calc((100vh - 230px)*4/3));margin:0 auto}.gd{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;line-height:1;opacity:.22;filter:grayscale(1) contrast(1.4)}
 #cv{display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;max-height:calc(100vh - 230px);object-fit:contain}
 .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:8px}
 .sw{width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.25);cursor:pointer}
@@ -122,7 +122,7 @@ function applyOp(o){
 function emit(o){o.tn=curTn;applyOp(o);if(isHost)hostDrawOp(o);else pub('/d',o)}
 let drawing=null,pend=[],sidN=0,lastSend=0;
 function bindDraw(){if(cv._b)return;cv._b=1;
-  const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*CW/r.width),Math.round((e.clientY-r.top)*CH/r.height)]};
+  const pt=e=>{const r=cv.getBoundingClientRect(),k=Math.min(r.width/CW,r.height/CH),ox=(r.width-CW*k)/2,oy=(r.height-CH*k)/2;return[Math.round((e.clientX-r.left-ox)/k),Math.round((e.clientY-r.top-oy)/k)]};
   cv.addEventListener('pointerdown',e=>{if(!amDrawer()||S.phase!=='draw')return;e.preventDefault();cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);const id=myPid+'-'+(++sidN);drawing=id;
     emit({t:'s',id,c:tool.er?'#ffffff':tool.c,w:tool.er?SIZES[tool.s]*2.2:SIZES[tool.s],p:[x,y]});pend=[];lastSend=performance.now()});
   cv.addEventListener('pointermove',e=>{if(!drawing)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(ev=>{const[x,y]=pt(ev);pend.push(x,y)});
