@@ -527,8 +527,12 @@ function landing(){
     <button class="btn" onclick="location.href='draw.html?new=1&v='+Date.now()">🎨 أنا المضيف — أنشئ لعبة رسم</button>
     ${localStorage.getItem('sahmdraw_last')?`<div style="height:10px"></div><button class="btn sec" onclick="location.href='draw.html?host=${esc(localStorage.getItem('sahmdraw_last'))}&v='+Date.now()">↩ ارجع للعبة الرسم (كود ${esc(localStorage.getItem('sahmdraw_last'))})</button>`:''}
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="7" placeholder="الكود">
-    <div style="height:10px"></div><button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{4}$/.test(c))location.href='?room='+c;else if(/^\\d{5}$/.test(c))location.href='war.html?r='+c+'&v='+Date.now();else if(/^\\d{6}$/.test(c))location.href='draw.html?r='+c+'&v='+Date.now();else if(/^\\d{7}$/.test(c))location.href='castle.html?r='+c+'&v='+Date.now()">دخول كلاعب</button>
+    <h2>🪑 كرسي الاعتراف</h2><p class="mut">واحد يقعد على الكرسي ويجاوب قدام الكل، وبالنهاية يطلع تحليل شخصيته العلمي 🔍</p>
+    <button class="btn" onclick="location.href='chair.html?new=1&v='+Date.now()">🪑 أنا المضيف — أنشئ لعبة</button>
+    ${localStorage.getItem('sahmchair_last')?`<div style="height:10px"></div><button class="btn sec" onclick="location.href='chair.html?host=${esc(localStorage.getItem('sahmchair_last'))}&v='+Date.now()">↩ ارجع للكرسي (كود ${esc(localStorage.getItem('sahmchair_last'))})</button>`:''}
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="8" placeholder="الكود">
+    <div style="height:10px"></div><button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{4}$/.test(c))location.href='?room='+c;else if(/^\\d{5}$/.test(c))location.href='war.html?r='+c+'&v='+Date.now();else if(/^\\d{6}$/.test(c))location.href='draw.html?r='+c+'&v='+Date.now();else if(/^\\d{7}$/.test(c))location.href='castle.html?r='+c+'&v='+Date.now();else if(/^\\d{8}$/.test(c))location.href='chair.html?r='+c+'&v='+Date.now()">دخول كلاعب</button>
   </div>`;
   $app.innerHTML=h;
 }
