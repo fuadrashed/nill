@@ -76,6 +76,10 @@ select{font-size:16px;padding:10px}
 .top{flex-wrap:nowrap}
 .credit{position:fixed;left:12px;bottom:10px;z-index:5;font-size:12px;font-weight:700;color:#e8dcc0;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:10px;direction:rtl;pointer-events:none}
 .credit b{color:var(--gold)}
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:1;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));color:#fff;cursor:pointer;font-family:inherit;padding:6px;transition:transform .12s}
+.gtile:active{transform:scale(.95)}.gtile .gi{font-size:42px;line-height:1}.gtile .gn{font-weight:800;font-size:14px;line-height:1.3}
+@media(max-width:360px){.gtile .gi{font-size:34px}.gtile .gn{font-size:12px}}
 </style>
 </head>
 <body>
@@ -504,35 +508,27 @@ function renderPlayer(){
 }
 
 // ================= LANDING =================
+const GAMES=[
+  {id:'quiz',ic:'🏹',nm:'المسابقة الثقافية',d:'أسئلة ثقافية بالدور، والأسرع والأصح ياخذ نقاط أكثر، ويتأهل الأقوى لين النهائي',host:()=>hostStart(String(1000+Math.floor(Math.random()*9000)),true),last:'sahm_last_host',back:c=>hostStart(c,false)},
+  {id:'spy',ic:'🕵️',nm:'مين الجاسوس',d:'كلمة سرية للكل إلا الجاسوس — تناقشوا على المايك واكشفوه',host:()=>spyHostStart(String(1000+Math.floor(Math.random()*9000)),true),last:'spy_last_host',back:c=>spyHostStart(c,false)},
+  {id:'words',ic:'⚔️',nm:'حرب الكلمات',d:'فريقين: كل فريق يكتب كلمة تبدأ بآخر حرف من كلمة الخصم — الأسرع والأكثر كلمات يفوز',page:'words.html',last:'sahmwords_last'},
+  {id:'castle',ic:'🏰',nm:'حرب القلاع',d:'كل فريق في قلعته، ترمون بالدور من ورا المدفع — اقضِ على الفريق الخصم 💣',page:'castle.html',last:'sahmcastle_last'},
+  {id:'draw',ic:'🎨',nm:'ارسم وخمّن',d:'واحد يرسم كلمة سرية والباقين يخمّنون — مع ممحاة وتراجع وألوان',page:'draw.html',last:'sahmdraw_last'},
+  {id:'chair',ic:'🪑',nm:'كرسي الاعتراف',d:'واحد يقعد على الكرسي ويجاوب قدام الكل، وبالنهاية يطلع تحليل شخصيته العلمي 🔍',page:'chair.html',last:'sahmchair_last'}];
+function gHost(id){const g=GAMES.find(x=>x.id===id);if(g.page)location.href=g.page+'?new=1&v='+Date.now();else g.host()}
+function gBack(id){const g=GAMES.find(x=>x.id===id),c=localStorage.getItem(g.last);if(!c)return;if(g.page)location.href=g.page+'?host='+encodeURIComponent(c)+'&v='+Date.now();else g.back(c)}
+function openGame(id){const g=GAMES.find(x=>x.id===id),c=localStorage.getItem(g.last);
+  $app.innerHTML=header('')+`<div class="card center" style="max-width:520px;margin:20px auto"><div style="font-size:64px;line-height:1.1">${g.ic}</div><h2>${g.nm}</h2><p class="mut">${g.d}</p>
+    <button class="btn" onclick="gHost('${g.id}')">👑 أنا المضيف — أنشئ لعبة</button>
+    ${c?`<div style="height:10px"></div><button class="btn sec" onclick="gBack('${g.id}')">↩ ارجع للعبتك (كود ${esc(c)})</button>`:''}
+    <div style="height:10px"></div><button class="btn sec sm" onclick="landing()">→ رجوع للألعاب</button></div>`}
+function codeGo(){const c=document.getElementById('code').value.trim();
+  if(/^\d{4}$/.test(c))location.href='?room='+c;else if(/^\d{5}$/.test(c))location.href='words.html?r='+c+'&v='+Date.now();else if(/^\d{6}$/.test(c))location.href='draw.html?r='+c+'&v='+Date.now();else if(/^\d{7}$/.test(c))location.href='castle.html?r='+c+'&v='+Date.now();else if(/^\d{8}$/.test(c))location.href='chair.html?r='+c+'&v='+Date.now();
+  else{const e=document.getElementById('code');e.style.borderColor='#ef4444';e.focus()}}
 function landing(){
-  const last=localStorage.getItem('sahm_last_host');
-  let h=header('')+`<div class="card center" style="max-width:520px;margin:20px auto">
-    <h2>🏹 المسابقة الثقافية</h2><p class="mut">المضيف يفتح اللعبة ويرسل الرابط، وكل واحد يدخل باسمه</p>
-    <button class="btn" onclick="hostStart(String(1000+Math.floor(Math.random()*9000)),true)">👑 أنا المضيف — أنشئ مسابقة</button>
-    ${last?`<div style="height:10px"></div><button class="btn sec" onclick="hostStart('${esc(last)}',false)">↩ ارجع لمسابقتك (كود ${esc(last)})</button>`:''}
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <h2>🕵️ مين الجاسوس</h2><p class="mut">كلمة سرية للكل إلا الجاسوس — تناقشوا على المايك واكشفوه</p>
-    <button class="btn" onclick="spyHostStart(String(1000+Math.floor(Math.random()*9000)),true)">🕵️ أنا المضيف — أنشئ لعبة جاسوس</button>
-    ${localStorage.getItem('spy_last_host')?`<div style="height:10px"></div><button class="btn sec" onclick="spyHostStart('${esc(localStorage.getItem('spy_last_host'))}',false)">↩ ارجع للعبة الجاسوس (كود ${esc(localStorage.getItem('spy_last_host'))})</button>`:''}
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <h2>⚔️ معركة الجدار</h2><p class="mut">فريقين ورا جدارين، ترامون بالطماطم والنعال والبالونات 😄 — 3 أرواح لكل لاعب</p>
-    <button class="btn" onclick="location.href='war.html?new=1&v='+Date.now()">⚔️ أنا المضيف — أنشئ معركة</button>
-    ${localStorage.getItem('sahmwar_last')?`<div style="height:10px"></div><button class="btn sec" onclick="location.href='war.html?host=${esc(localStorage.getItem('sahmwar_last'))}&v='+Date.now()">↩ ارجع للمعركة (كود ${esc(localStorage.getItem('sahmwar_last'))})</button>`:''}
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <h2>🏰 حرب القلاع</h2><p class="mut">كل فريق في قلعته، ترمون بالدور من ورا المدفع — اقضِ على الفريق الخصم 💣</p>
-    <button class="btn" onclick="location.href='castle.html?new=1&v='+Date.now()">🏰 أنا المضيف — أنشئ حرب</button>
-    ${localStorage.getItem('sahmcastle_last')?`<div style="height:10px"></div><button class="btn sec" onclick="location.href='castle.html?host=${esc(localStorage.getItem('sahmcastle_last'))}&v='+Date.now()">↩ ارجع للحرب (كود ${esc(localStorage.getItem('sahmcastle_last'))})</button>`:''}
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <h2>🎨 ارسم وخمّن</h2><p class="mut">واحد يرسم كلمة سرية والباقين يخمّنون — مع ممحاة وتراجع وألوان</p>
-    <button class="btn" onclick="location.href='draw.html?new=1&v='+Date.now()">🎨 أنا المضيف — أنشئ لعبة رسم</button>
-    ${localStorage.getItem('sahmdraw_last')?`<div style="height:10px"></div><button class="btn sec" onclick="location.href='draw.html?host=${esc(localStorage.getItem('sahmdraw_last'))}&v='+Date.now()">↩ ارجع للعبة الرسم (كود ${esc(localStorage.getItem('sahmdraw_last'))})</button>`:''}
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <h2>🪑 كرسي الاعتراف</h2><p class="mut">واحد يقعد على الكرسي ويجاوب قدام الكل، وبالنهاية يطلع تحليل شخصيته العلمي 🔍</p>
-    <button class="btn" onclick="location.href='chair.html?new=1&v='+Date.now()">🪑 أنا المضيف — أنشئ لعبة</button>
-    ${localStorage.getItem('sahmchair_last')?`<div style="height:10px"></div><button class="btn sec" onclick="location.href='chair.html?host=${esc(localStorage.getItem('sahmchair_last'))}&v='+Date.now()">↩ ارجع للكرسي (كود ${esc(localStorage.getItem('sahmchair_last'))})</button>`:''}
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="8" placeholder="الكود">
-    <div style="height:10px"></div><button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{4}$/.test(c))location.href='?room='+c;else if(/^\\d{5}$/.test(c))location.href='war.html?r='+c+'&v='+Date.now();else if(/^\\d{6}$/.test(c))location.href='draw.html?r='+c+'&v='+Date.now();else if(/^\\d{7}$/.test(c))location.href='castle.html?r='+c+'&v='+Date.now();else if(/^\\d{8}$/.test(c))location.href='chair.html?r='+c+'&v='+Date.now()">دخول كلاعب</button>
+  let h=header('')+`<div style="max-width:560px;margin:14px auto">
+    <div class="card center"><h3 style="margin-bottom:10px">🎮 اختر اللعبة</h3><div class="ggrid">${GAMES.map(g=>`<button class="gtile" onclick="openGame('${g.id}')"><span class="gi">${g.ic}</span><span class="gn">${g.nm}</span></button>`).join('')}</div></div>
+    <div class="card center"><p class="mut" style="margin:0 0 8px">عندك كود؟ اكتبه وادخل</p><div style="display:flex;gap:8px"><input id="code" inputmode="numeric" maxlength="8" placeholder="الكود" onkeydown="if(event.key==='Enter')codeGo()"><button class="btn sec" style="width:auto;padding:0 18px;white-space:nowrap" onclick="codeGo()">دخول</button></div></div>
   </div>`;
   $app.innerHTML=h;
 }
