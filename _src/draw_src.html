@@ -260,7 +260,7 @@ function hostMsg(m){
     if(norm(t)===norm(H.word)){const left=Math.max(0,H.endsAt-Date.now()),pts=50+Math.round(50*left/(H.secs*1000))+Math.max(0,20-H.guessed.length*5);
       p.score+=pts;H.guessed.push(pid);H.gain.push([pid,pts]);const d=H.players.find(x=>x.pid===H.drawer);if(d){d.score+=15;H.dgain+=15}
       H.chat.push({i:++H.ci,n:p.name,ok:1});hCard(p);
-      const need=H.players.filter(x=>x.online&&x.pid!==H.drawer).map(x=>x.pid);if(need.every(id=>H.guessed.includes(id)))hReveal();else hPub()}
+      if(hAllGot())hReveal();else hPub()}
     else{H.chat.push({i:++H.ci,n:p.name,m:t});hPub()}}
 }
 function hStart(){
@@ -278,7 +278,8 @@ function hNext(){
   H.endsAt=Date.now()+15000;H.chat.push({i:++H.ci,sys:1,m:'✏️ الدور على '+(H.players.find(x=>x.pid===H.drawer)||{}).name});
   hPub();hCards()}
 function hBeginDraw(w){H.word=w;H.used.push(w);H.phase='draw';H.endsAt=Date.now()+H.secs*1000;H.strokes=[];hPub();hCards();pub('/snap',{tn:H.tn,s:[]},{qos:0,retain:true})}
-function hReveal(){if(H.phase!=='draw')return;H.phase='reveal';H.lastGain=H.gain.concat(H.dgain?[[H.drawer,H.dgain]]:[]);H.revealUntil=Date.now()+5000;
+function hAllGot(){const need=H.players.filter(x=>(x.online||x.pid===myPid)&&x.pid!==H.drawer).map(x=>x.pid);return H.guessed.length>0&&need.every(id=>H.guessed.includes(id))}
+function hReveal(){if(H.phase!=='draw')return;if(hAllGot())H.chat.push({i:++H.ci,sys:1,m:'🎉 الكل عرفها! ننتقل للي بعده'});H.phase='reveal';H.lastGain=H.gain.concat(H.dgain?[[H.drawer,H.dgain]]:[]);H.revealUntil=Date.now()+(hAllGot()?3500:5000);
   H.chat.push({i:++H.ci,sys:1,m:'🔔 الكلمة: '+H.word});hPub();hCards()}
 function hostTick(){
   if(!H)return;const t=Date.now();
@@ -290,7 +291,7 @@ function hostTick(){
     const want=left<tot*.25&&letters.length>4?2:left<tot*.5&&letters.length>2?1:0;
     if(H.reveal.length<want){const cand=letters.filter(i=>!H.reveal.includes(i));H.reveal.push(cand[Math.floor(Math.random()*cand.length)]);hPub()}
     const d=H.players.find(x=>x.pid===H.drawer);if(!d||(!d.online&&d.pid!==myPid)){H.chat.push({i:++H.ci,sys:1,m:'الرسّام طلع — نكمل'});hReveal()}
-    else if(t>=H.endsAt)hReveal()}
+    else if(t>=H.endsAt||hAllGot())hReveal()}
   else if(H.phase==='reveal'&&t>=H.revealUntil)hNext();
   if(hDirty&&t-hLastSnap>1500){hDirty=false;hLastSnap=t;pub('/snap',{tn:H.tn,s:H.strokes},{qos:0,retain:true})}
   if(t-hLastPub>4000)hPub();
