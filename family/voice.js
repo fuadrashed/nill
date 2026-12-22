@@ -59,6 +59,9 @@
       h+=`<div class="ppl"><span class="pp" id="fv-me">${V.mic?'🎙️':'🔇'} ${esc(V.name)} (أنت)</span>${ps.map(x=>`<span class="pp" id="fv-p-${x.id}">${x.mic?'🎙️':'🔇'} ${esc(x.name)}${x.state==='ok'?'':' ⏳'}</span>`).join('')}</div>`;
       if(!ps.length)h+='<div class="sm">ما فيه أحد غيرك بالصوت للحين…</div>';
       h+=`<button class="fb ${V.mic?'r':'g'}" data-a="mic">${V.mic?'🔇 اقفل المايك':'🎙️ افتح المايك'}</button>`;
+      if(V.mic){h+=`<div class="sm" style="opacity:1;margin-top:8px">مستوى صوتك (تكلم وشوف الشريط يتحرك):</div><div style="height:10px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden;margin-top:4px"><i id="fv-lvl" style="display:block;height:100%;width:0;background:#22c55e;transition:width .1s"></i></div>`;
+        if((V.devs||[]).length>1)h+=`<div class="sm" style="opacity:1;margin-top:8px">المايك المستخدم:</div><select id="fv-dev" style="width:100%;margin-top:4px;padding:7px;border-radius:9px;background:rgba(0,0,0,.4);color:#fff;border:1px solid rgba(255,255,255,.25);font-family:inherit">${V.devs.map(d=>`<option value="${esc(d.deviceId)}" ${d.deviceId===V.devId?'selected':''}>${esc(d.label||'مايك')}</option>`).join('')}</select>`;
+        h+=`<div class="sm" id="fv-silent" style="display:none;color:#fde68a">⚠️ ما يوصل صوت من مايكك — جرّب تختار مايك ثاني من القائمة، أو تأكد إن المايك مو مكتوم في الجهاز.</div>`}
       if(V.blocked)h+='<button class="fb g" data-a="play">🔊 اضغط هنا عشان تسمع</button>';
       h+='<button class="fb s" data-a="leave">🚪 اطلع من الصوت</button>';
       if(V.err)h+=`<div class="sm" style="color:#fca5a5">${esc(V.err)}</div>`;
@@ -69,6 +72,7 @@
     const keep=document.getElementById('fv-nm');const kv=keep&&keep.value;
     p.innerHTML=h;
     if(kv!=null){const n=document.getElementById('fv-nm');if(n)n.value=kv}
+    const ds=document.getElementById('fv-dev');if(ds)ds.onchange=()=>switchDev(ds.value);
   }
 
   // ---------- signalling
@@ -118,7 +122,11 @@
   function meter(id,stream){
     try{if(!V.ac)return;const src=V.ac.createMediaStreamSource(stream),an=V.ac.createAnalyser();an.fftSize=512;src.connect(an);V.meters[id]={an,buf:new Uint8Array(an.fftSize)}}catch(e){}
   }
-  setInterval(()=>{if(!V.on||!V.open)return;
+  setInterval(()=>{if(!V.on)return;
+    if(V.mic&&V.meters.me){const m=V.meters.me;m.an.getByteTimeDomainData(m.buf);let mx=0;for(let i=0;i<m.buf.length;i+=2){const v=Math.abs(m.buf[i]-128);if(v>mx)mx=v}
+      V.peak=Math.max(V.peak||0,mx);const b=document.getElementById('fv-lvl');if(b)b.style.width=Math.min(100,mx*2.2)+'%';
+      const w=document.getElementById('fv-silent');if(w)w.style.display=(Date.now()-V.micAt>6000&&V.peak<3)?'block':'none'}
+    if(!V.open)return;
     for(const id in V.meters){const m=V.meters[id];m.an.getByteTimeDomainData(m.buf);let mx=0;for(let i=0;i<m.buf.length;i+=4){const v=Math.abs(m.buf[i]-128);if(v>mx)mx=v}
       const el=document.getElementById(id==='me'?'fv-me':'fv-p-'+id);if(el)el.classList.toggle('talk',mx>10&&(id!=='me'||V.mic))}},150);
 
@@ -159,10 +167,17 @@
         V.track=V.stream.getAudioTracks()[0];meter('me',V.stream);
         Object.values(V.peers).forEach(p=>{if(p.sender)p.sender.replaceTrack(V.track).catch(()=>{})});
       }
-      V.track.enabled=true;V.mic=true;V.err='';
+      V.track.enabled=true;V.mic=true;V.err='';V.micAt=Date.now();V.peak=0;listDevs();
     }catch(e){V.err='ما قدرنا نفتح المايك — اسمح للموقع يستخدم المايك من إعدادات المتصفح';}
     hello();draw();
   }
+  async function listDevs(){try{const d=await navigator.mediaDevices.enumerateDevices();V.devs=d.filter(x=>x.kind==='audioinput');if(V.track&&V.track.getSettings)V.devId=V.track.getSettings().deviceId;draw()}catch(e){}}
+  async function switchDev(id){try{
+      const st=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id},echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      const t=st.getAudioTracks()[0];if(V.stream)V.stream.getTracks().forEach(x=>x.stop());V.stream=st;V.track=t;V.devId=id;t.enabled=V.mic;
+      Object.values(V.peers).forEach(p=>{if(p.sender)p.sender.replaceTrack(t).catch(()=>{})});
+      delete V.meters.me;meter('me',st);V.micAt=Date.now();V.peak=0;V.err='';draw();
+    }catch(e){V.err='ما قدرنا نشغّل هالمايك — جرّب غيره';draw()}}
   function unblock(){V.blocked=false;try{V.ac&&V.ac.resume()}catch(e){}Object.values(V.peers).forEach(p=>{if(p.audio)p.audio.play().catch(()=>{V.blocked=true})});setTimeout(draw,300);draw()}
   window.addEventListener('pagehide',()=>{if(V.on&&V.mq&&V.mq.connected)send(null,{t:'bye'})});
 
