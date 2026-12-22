@@ -9,7 +9,7 @@
   function roomKey(){
     const q=new URLSearchParams(location.search);
     const code=q.get('host')||q.get('spy')||q.get('r')||q.get('room');
-    if(!code||!/^\d{4,8}$/.test(code))return null;
+    if(!code||!/^\d{4,10}$/.test(code))return null;
     const page=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
     return page+'-'+code;
   }
