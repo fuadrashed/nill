@@ -78,7 +78,7 @@ select{font-size:16px;padding:10px}
 .credit b{color:var(--gold)}
 .ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .gtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:1;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));color:#fff;cursor:pointer;font-family:inherit;padding:6px;transition:transform .12s}
-.gtile:active{transform:scale(.95)}.gtile .gi{font-size:42px;line-height:1}.gtile .gn{font-weight:800;font-size:14px;line-height:1.3}
+.gtile:active{transform:scale(.95)}.gtile:last-child:nth-child(3n+1){grid-column:1/-1;aspect-ratio:3.3}.gtile .gi{font-size:42px;line-height:1}.gtile .gn{font-weight:800;font-size:14px;line-height:1.3}
 @media(max-width:360px){.gtile .gi{font-size:34px}.gtile .gn{font-size:12px}}
 </style>
 </head>
@@ -513,6 +513,7 @@ const GAMES=[
   {id:'spy',ic:'🕵️',nm:'مين الجاسوس',d:'كلمة سرية للكل إلا الجاسوس — تناقشوا على المايك واكشفوه',host:()=>spyHostStart(String(1000+Math.floor(Math.random()*9000)),true),last:'spy_last_host',back:c=>spyHostStart(c,false)},
   {id:'words',ic:'⚔️',nm:'حرب الكلمات',d:'فريقين: كل فريق يكتب كلمة تبدأ بآخر حرف من كلمة الخصم — الأسرع والأكثر كلمات يفوز',page:'words.html',last:'sahmwords_last'},
   {id:'castle',ic:'🏰',nm:'حرب القلاع',d:'كل فريق في قلعته، ترمون بالدور من ورا المدفع — اقضِ على الفريق الخصم 💣',page:'castle.html',last:'sahmcastle_last'},
+  {id:'bomb',ic:'💣',nm:'القنبلة',d:'50 مربع مقلوب وتحتها قنابل ومفاجآت — بالدور كل واحد يقلب، واللي تطلع له القنبلة يطلع 💥 وآخر واحد يفوز',page:'bomb.html',last:'sahmbomb_last'},
   {id:'draw',ic:'🎨',nm:'ارسم وخمّن',d:'واحد يرسم كلمة سرية والباقين يخمّنون — مع ممحاة وتراجع وألوان',page:'draw.html',last:'sahmdraw_last'},
   {id:'chair',ic:'🪑',nm:'كرسي الاعتراف',d:'واحد يقعد على الكرسي ويجاوب قدام الكل، وبالنهاية يطلع تحليل شخصيته العلمي 🔍',page:'chair.html',last:'sahmchair_last'}];
 function gHost(id){const g=GAMES.find(x=>x.id===id);if(g.page)location.href=g.page+'?new=1&v='+Date.now();else g.host()}
@@ -523,12 +524,12 @@ function openGame(id){const g=GAMES.find(x=>x.id===id),c=localStorage.getItem(g.
     ${c?`<div style="height:10px"></div><button class="btn sec" onclick="gBack('${g.id}')">↩ ارجع للعبتك (كود ${esc(c)})</button>`:''}
     <div style="height:10px"></div><button class="btn sec sm" onclick="landing()">→ رجوع للألعاب</button></div>`}
 function codeGo(){const c=document.getElementById('code').value.trim();
-  if(/^\d{4}$/.test(c))location.href='?room='+c;else if(/^\d{5}$/.test(c))location.href='words.html?r='+c+'&v='+Date.now();else if(/^\d{6}$/.test(c))location.href='draw.html?r='+c+'&v='+Date.now();else if(/^\d{7}$/.test(c))location.href='castle.html?r='+c+'&v='+Date.now();else if(/^\d{8}$/.test(c))location.href='chair.html?r='+c+'&v='+Date.now();
+  if(/^\d{4}$/.test(c))location.href='?room='+c;else if(/^\d{5}$/.test(c))location.href='words.html?r='+c+'&v='+Date.now();else if(/^\d{6}$/.test(c))location.href='draw.html?r='+c+'&v='+Date.now();else if(/^\d{7}$/.test(c))location.href='castle.html?r='+c+'&v='+Date.now();else if(/^\d{9}$/.test(c))location.href='bomb.html?r='+c+'&v='+Date.now();else if(/^\d{8}$/.test(c))location.href='chair.html?r='+c+'&v='+Date.now();
   else{const e=document.getElementById('code');e.style.borderColor='#ef4444';e.focus()}}
 function landing(){
   let h=header('')+`<div style="max-width:560px;margin:14px auto">
     <div class="card center"><h3 style="margin-bottom:10px">🎮 اختر اللعبة</h3><div class="ggrid">${GAMES.map(g=>`<button class="gtile" onclick="openGame('${g.id}')"><span class="gi">${g.ic}</span><span class="gn">${g.nm}</span></button>`).join('')}</div></div>
-    <div class="card center"><p class="mut" style="margin:0 0 8px">عندك كود؟ اكتبه وادخل</p><div style="display:flex;gap:8px"><input id="code" inputmode="numeric" maxlength="8" placeholder="الكود" onkeydown="if(event.key==='Enter')codeGo()"><button class="btn sec" style="width:auto;padding:0 18px;white-space:nowrap" onclick="codeGo()">دخول</button></div></div>
+    <div class="card center"><p class="mut" style="margin:0 0 8px">عندك كود؟ اكتبه وادخل</p><div style="display:flex;gap:8px"><input id="code" inputmode="numeric" maxlength="9" placeholder="الكود" onkeydown="if(event.key==='Enter')codeGo()"><button class="btn sec" style="width:auto;padding:0 18px;white-space:nowrap" onclick="codeGo()">دخول</button></div></div>
   </div>`;
   $app.innerHTML=h;
 }

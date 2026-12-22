@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>💣 القنبلة — قروب العائلة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<style>
+:root{--gold:#f5c542;--tx:#f3f4f6;--mut:#aab1c5;--card:rgba(12,16,38,.86);--line:rgba(255,255,255,.13);--ok:#22c55e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#070b1e}html,body{margin:0;color:var(--tx);font-family:Tajawal,system-ui,sans-serif;min-height:100%}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.6)),url('bg-night.jpg') 74% 30%/cover no-repeat}
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:10px 10px 70px}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.logo{font-size:22px;font-weight:900}.logo b{color:var(--gold)}
+.pill{font-size:12px;padding:4px 10px;border-radius:20px;background:rgba(0,0,0,.45);border:1px solid var(--line)}
+.pill.ok{color:#86efac}.pill.bad{color:#fca5a5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;backdrop-filter:blur(6px)}
+.center{text-align:center}.mut{color:var(--mut)}.small{font-size:13px}
+h2{margin:6px 0 10px}h3{margin:0 0 8px;font-size:17px}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;border:0;font:800 17px Tajawal,sans-serif;background:var(--ok);color:#06210f;cursor:pointer}
+.btn.sec{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line)}.btn.gold{background:var(--gold);color:#1a1300}.btn.sm{padding:9px;font-size:15px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:#fff;font:700 17px Tajawal,sans-serif;text-align:center}
+.code{font-size:36px;font-weight:900;color:var(--gold);letter-spacing:3px}
+.link{direction:ltr;font-size:12px;word-break:break-all;background:rgba(0,0,0,.4);padding:8px;border-radius:10px;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:rgba(0,0,0,.35);border-radius:10px;padding:6px 10px;font-weight:700;display:flex;gap:6px;align-items:center}
+.chip .x{cursor:pointer;opacity:.85}.chip.dead{opacity:.45;text-decoration:line-through}.chip.turn{background:rgba(245,197,66,.25);box-shadow:0 0 0 2px var(--gold)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.off{background:#6b7280}
+.stat{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-weight:800}.stat span{background:rgba(0,0,0,.35);border-radius:10px;padding:6px 12px}
+.turnbox{font-size:20px;font-weight:900;text-align:center;margin:4px 0 10px}.turnbox b{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:7px}
+.t{aspect-ratio:1;border-radius:12px;border:0;font:900 26px Tajawal,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#4b5ad6,#2b2f8f);box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.35);transition:transform .1s}
+.t.can{cursor:pointer}.t.can:active{transform:scale(.92)}
+.t .n{font-size:13px;opacity:.55}
+.t.op{background:rgba(255,255,255,.08);box-shadow:none;cursor:default}
+.t.op.bomb{background:radial-gradient(circle,#7f1d1d,#3b0a0a)}.t.op.sp{background:rgba(245,197,66,.18)}
+.t.last{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.boom{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;pointer-events:none;background:radial-gradient(circle,rgba(255,120,0,.55),rgba(80,0,0,.75));animation:bf 2.2s forwards}
+.boom .e{font-size:140px;animation:bz .6s}.boom .m{font-size:28px;font-weight:900;text-shadow:0 3px 10px #000;text-align:center;padding:0 10px}
+@keyframes bf{0%{opacity:0}8%{opacity:1}75%{opacity:1}100%{opacity:0}}@keyframes bz{0%{transform:scale(.2)}60%{transform:scale(1.4)}100%{transform:scale(1)}}
+.shake{animation:sh .5s}@keyframes sh{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(6px,3px)}}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#14532d;color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.log{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto;font-size:14px}.log div{background:rgba(0,0,0,.3);border-radius:8px;padding:5px 9px}
+.sndb{background:rgba(0,0,0,.45);border:1px solid var(--line);color:#fff;border-radius:10px;padding:4px 10px;font-size:18px;cursor:pointer}
+.big{font-size:60px;line-height:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:13px;color:var(--mut)}
+
+</style>
+</head>
+<body>
+<script src="voice.js?v=3"></script>
+<div class="wrap" id="wrap">
+  <div class="hdr"><div class="logo">💣 <b>القنبلة</b> <span class="small mut">· قروب العائلة</span></div><div style="display:flex;gap:6px;align-items:center"><span id="st"></span><button class="sndb" onclick="toggleSnd()" id="sndb">🔊</button></div></div>
+  <div id="app"></div>
+</div>
+<script>
+"use strict";
+const CFG={topic:'family-bomb-fuad-v1/',pref:'fambomb_',snd:'fam_snd'};
+const NT=50;
+// surprises: shield (survive one bomb), skip (next player loses turn), rev (reverse order), again (flip once more)
+const SP={sh:{e:'🛡️',n:'درع',d:'يحميك من قنبلة وحدة'},sk:{e:'⏭️',n:'تخطّي',d:'اللي بعدك يفوته الدور'},rv:{e:'🔄',n:'عكس',d:'الدور يمشي بالعكس'},ag:{e:'😈',n:'اقلب مرة ثانية',d:'لازم تقلب مربع ثاني'}};
+const SPN={sh:3,sk:3,rv:3,ag:3};
+
+// ---- utils/net
+const P=new URLSearchParams(location.search);
+const DIR=location.href.split('?')[0].replace(/[^\/]*$/,'');
+const TOP=r=>CFG.topic+r;
+function rid(){return Math.random().toString(36).slice(2,10)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function conn(){return mqtt.connect('wss://public.cloud.shiftr.io',{username:'public',password:'public',clientId:'b'+rid()+rid(),clean:true,reconnectPeriod:2000,keepalive:20,connectTimeout:10000})}
+const $app=document.getElementById('app');
+const SND={on:localStorage.getItem(CFG.snd)!=='0',ac:null};
+function ac(){if(!SND.ac)SND.ac=new (window.AudioContext||window.webkitAudioContext)();if(SND.ac.state==='suspended')SND.ac.resume();return SND.ac}
+function tn(f,d,v,f2,type,delay){if(!SND.on)return;try{const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(delay||0);o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function noise(d,v){if(!SND.on)return;try{const a=ac(),n=a.sampleRate*d,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=900;s.buffer=b;g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start()}catch(e){}}
+const sSafe=()=>tn(700,.12,.12,0,'triangle'),sSp=()=>{[660,880,1100].forEach((f,i)=>tn(f,.18,.13,0,'triangle',i*.07))},sBoom=()=>{noise(1.4,.9);tn(70,1.1,.6,25)},sTurn=()=>{tn(520,.12,.14,0,'triangle');tn(780,.16,.14,0,'triangle',.12)},sWin=()=>{[392,523,659,784,1046].forEach((f,i)=>tn(f,.35,.16,0,'triangle',i*.11))};
+function toggleSnd(){SND.on=!SND.on;localStorage.setItem(CFG.snd,SND.on?'1':'0');document.getElementById('sndb').textContent=SND.on?'🔊':'🔇';if(SND.on)ac()}
+document.getElementById('sndb').textContent=SND.on?'🔊':'🔇';
+
+let mq=null,ROOM=null,isHost=false,myPid=null,myKey=null,myName='',joined=false,watching=false,S=null,net='';
+function setNet(s){net=s;const e=document.getElementById('st');e.innerHTML=s==='ok'?`<span class="pill ok">● متصل${ROOM?' · كود '+ROOM:''}</span>`:s==='bad'?'<span class="pill bad">انقطع… نعيد الاتصال</span>':s==='nohost'?'<span class="pill bad">المضيف مو متصل</span>':'<span class="pill">جاري الاتصال…</span>'}
+function pub(sub,obj,opt){if(mq&&mq.connected)mq.publish(TOP(ROOM)+sub,JSON.stringify(obj),opt||{qos:0})}
+function sendUp(m){m.pid=myPid;m.key=myKey;if(isHost)hostMsg(m);else pub('/up',m,{qos:1})}
+function nameOf(pid){const p=S&&S.players.find(x=>x.pid===pid);return p?p.name:'؟'}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2300)}
+function boomFx(msg){const e=document.createElement('div');e.className='boom';e.innerHTML=`<div class="e">💥</div><div class="m">${esc(msg)}</div>`;document.body.appendChild(e);setTimeout(()=>e.remove(),2300);
+  const w=document.getElementById('wrap');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');if(navigator.vibrate)navigator.vibrate([200,80,300])}
+
+// ---- receiving
+function onState(s){const old=S;S=s;
+  if(old&&s.ev&&(!old.ev||old.ev.i!==s.ev.i)){const ev=s.ev;
+    if(ev.k==='bomb'){sBoom();boomFx(ev.sh?`🛡️ ${ev.n} نجا بالدرع!`:`${ev.n} انفجرت فيه القنبلة!`)}
+    else if(ev.k==='safe')sSafe();else if(ev.k==='sp'){sSp();toast(`${SP[ev.s].e} ${ev.n}: ${SP[ev.s].n} — ${SP[ev.s].d}`)}
+    else if(ev.k==='new')toast('🔁 لوحة جديدة! انخلطت المربعات')}
+  if(old&&s.phase==='end'&&old.phase!=='end')sWin();
+  if(old&&s.phase==='play'&&s.turn===myPid&&old.turn!==myPid)sTurn();
+  render()}
+
+// ---- UI
+function playersHTML(){return S.players.map(p=>`<span class="chip ${p.alive===false&&S.phase!=='lobby'?'dead':''} ${S.phase==='play'&&S.turn===p.pid?'turn':''}"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)}${p.pid===myPid?' (أنت)':''}${p.sh&&S.phase==='play'?' 🛡️':''}${p.alive===false&&S.phase!=='lobby'?' 💀':''}${isHost&&S.phase==='lobby'?`<span class="x" onclick="hKick('${p.pid}')">✕</span>`:''}</span>`).join('')||'<span class="mut small">ما دخل أحد للحين</span>'}
+const HOWTO=`<div class="card small mut">💣 <b>طريقة اللعب:</b> فيه ${NT} مربع مقلوب، وتحتها <b>قنابل بعدد اللاعبين ناقص واحد</b>. بالدور، كل لاعب يقلب مربع (خذ راحتك، ما فيه وقت). اللي تطلع له <b>قنبلة 💥 يطلع</b> من اللعبة، و<b>آخر واحد يبقى يفوز</b> 🏆<br>
+<b>مفاجآت تحت المربعات:</b> 🛡️ درع يحميك من قنبلة وحدة · ⏭️ تخطّي: اللي بعدك يفوته الدور · 🔄 عكس: الدور يمشي بالعكس · 😈 لازم تقلب مربع ثاني!</div>`;
+function render(){
+  if(!isHost&&!joined&&!watching){if(!document.getElementById('nm'))$app.innerHTML=joinHTML();return}
+  if(!S){$app.innerHTML=`<div class="card center"><h2>جاري الدخول…</h2><p class="mut">${net==='nohost'?'تأكد إن المضيف فاتح الصفحة':'لحظات'}</p></div>`;return}
+  const me=S.players.find(p=>p.pid===myPid);let h='';
+  if(watching&&!isHost)h+=`<div class="card center small">👀 أنت تتفرج <button class="btn sec sm" style="margin-top:8px" onclick="pPlay()">🎮 أبي ألعب</button></div>`;
+  if(S.phase==='lobby'){
+    if(isHost){const link=DIR+'bomb.html?r='+S.room,wa='https://wa.me/?text='+encodeURIComponent('💣 القنبلة — قروب العائلة\nادخل واكتب اسمك:\n'+link);
+      h+=`<div class="card center"><h3>أرسل الرابط</h3><div class="code">${esc(S.room)}</div><div class="link">${esc(link)}</div><div class="row2"><button class="btn sec sm" id="cpy" onclick="copyLink()">نسخ الرابط</button><a class="btn sec sm" style="text-decoration:none;text-align:center" href="${wa}" target="_blank">واتساب</a></div></div>
+        <button class="btn" style="position:sticky;top:8px;z-index:20;font-size:21px;box-shadow:0 6px 20px rgba(0,0,0,.5)" onclick="hStart()">💣 ابدأ اللعبة</button><div style="height:10px"></div>
+        ${me?'':`<div class="card center"><h3>تبي تلعب معهم؟</h3><div class="row2"><input id="hn" maxlength="16" placeholder="اسمك" onkeydown="if(event.key==='Enter')hJoin()" value="${esc(localStorage.getItem(CFG.pref+'name')||'')}"><button class="btn sm" onclick="hJoin()">ادخل كلاعب</button></div></div>`}`}
+    else if(!watching)h+=`<div class="card center"><h2>هلا ${esc(myName)} 👋</h2><p class="mut">انتظر المضيف يبدأ</p></div>`;
+    h+=`<div class="card"><h3>اللاعبين (${S.players.length})</h3><div class="chips">${playersHTML()}</div></div>`;
+    if(isHost)h+=`<button class="btn sec sm" onclick="location.href=DIR">🏠 الواجهة الرئيسية</button><div style="height:10px"></div>`;
+    h+=HOWTO;setHTML(h);return}
+  if(S.phase==='play'){
+    const myTurn=S.turn===myPid,alive=S.players.filter(p=>p.alive).length;
+    h+=`<div class="card"><div class="turnbox">${myTurn?'🫵 <b>دورك!</b> اختر مربع… بحذر 😬':`الدور على: <b>${esc(nameOf(S.turn))}</b> 🤔`}</div>
+      <div class="stat"><span>💣 باقي ${S.bombs} قنبلة</span><span>🟦 باقي ${S.left} مربع</span><span>👥 ${alive} لاعب</span><span>${S.dir>0?'⬅️':'➡️'} الدور</span></div></div>
+      <div class="card"><div class="grid">${S.tiles.map((t,i)=>t?`<div class="t op ${t==='b'?'bomb':t!=='e'?'sp':''} ${S.ev&&S.ev.t===i?'last':''}">${t==='b'?'💥':t==='e'?'':SP[t].e}</div>`:`<button class="t ${myTurn?'can':''}" ${myTurn?`onclick="flip(${i})"`:'disabled'}><span class="n">${i+1}</span></button>`).join('')}</div>
+      <div class="legend" style="margin-top:10px"><span>🛡️ درع</span><span>⏭️ تخطّي</span><span>🔄 عكس</span><span>😈 اقلب ثاني</span></div></div>`;
+    h+=`<div class="card"><h3>اللاعبين</h3><div class="chips">${playersHTML()}</div></div>`;
+    if((S.log||[]).length)h+=`<div class="card"><h3>📜 اللي صار</h3><div class="log">${S.log.slice().reverse().map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>`;
+    if(isHost)h+=`<div class="row2"><button class="btn sec sm" onclick="hRandom()">🎲 اقلب عنه عشوائي</button><button class="btn sec sm" onclick="hSkip()">⏭ تخطّي دوره</button></div><div style="height:8px"></div><button class="btn sec sm" onclick="hEnd()">⏹ إنهاء اللعبة</button>`;
+    setHTML(h);return}
+  if(S.phase==='end'){
+    h+=`<div class="card center"><div class="big">🏆</div><div class="mut">الفائز</div><div style="font-size:34px;font-weight:900;color:var(--gold)">${esc(nameOf(S.winner))}</div><p class="mut">آخر واحد نجا من القنابل 😎</p></div>`;
+    const ord=(S.out||[]).slice().reverse();
+    if(ord.length)h+=`<div class="card"><h3>📊 الترتيب</h3><div class="log"><div>🥇 ${esc(nameOf(S.winner))}</div>${ord.map((pid,i)=>`<div>${i===0?'🥈':i===1?'🥉':(i+2)+'.'} ${esc(nameOf(pid))} 💥</div>`).join('')}</div></div>`;
+    if(isHost)h+=`<button class="btn gold" onclick="hStart()">🔁 جولة جديدة بنفس اللاعبين</button><div style="height:8px"></div><div class="row2"><button class="btn sec sm" onclick="hLobby()">👥 اللاعبين</button><button class="btn sec sm" onclick="location.href=DIR">🏠 الواجهة الرئيسية</button></div>`;
+    else h+=`<div class="card center mut">انتظر المضيف يبدأ جولة جديدة 🔥</div>`;
+    setHTML(h)}
+}
+function setHTML(h){if(h===window._lh)return;window._lh=h;const keep={};['hn','nm'].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=[e.value,document.activeElement===e]});$app.innerHTML=h;for(const id in keep){const e=document.getElementById(id);if(e){e.value=keep[id][0];if(keep[id][1])e.focus()}}}
+function flip(i){if(!S||S.phase!=='play'||S.turn!==myPid||S.tiles[i])return;ac();sendUp({t:'flip',i})}
+function joinHTML(){return `<div class="card center" style="max-width:440px;margin:20px auto"><div class="big">💣</div><h2>القنبلة</h2><p class="mut">اكتب اسمك وادخل</p><input id="nm" maxlength="16" placeholder="اسمك" value="${esc(myName)}" autocomplete="off" onkeydown="if(event.key==='Enter')pJoin()"><div style="height:10px"></div><button class="btn" onclick="pJoin()">🎮 ادخل كلاعب</button><div style="height:8px"></div><button class="btn sec" onclick="pWatch()">👀 تفرّج بس</button><p class="small mut">الكود: ${esc(ROOM)}</p></div>`}
+
+// ================= HOST =================
+let H=null,hLastPub=0;
+function hNew(room){return{room,phase:'lobby',players:[],kicked:[],board:[],tiles:[],order:[],turn:null,dir:1,again:false,log:[],out:[],winner:null,ev:null,ei:0}}
+function hSave(){try{localStorage.setItem(CFG.pref+'host_'+H.room,JSON.stringify(H));localStorage.setItem(CFG.pref+'last',H.room)}catch(e){}}
+function hPublic(){const alive=H.players.filter(p=>p.alive);return{room:H.room,phase:H.phase,tiles:H.tiles,turn:H.turn,dir:H.dir,log:H.log.slice(-25),out:H.out,winner:H.winner,ev:H.ev,
+  bombs:H.board.filter((k,i)=>k==='b'&&!H.tiles[i]).length,left:H.tiles.filter(t=>!t).length,players:H.players.map(p=>({pid:p.pid,name:p.name,online:p.online,alive:p.alive,sh:p.sh}))}}
+function hPub(){const s=hPublic();pub('/state',s,{qos:1,retain:true});hLastPub=Date.now();hSave();onState(s)}
+function hostStart(room,fresh){
+  isHost=true;ROOM=room;H=null;
+  if(!fresh){try{const s=localStorage.getItem(CFG.pref+'host_'+room);if(s)H=JSON.parse(s)}catch(e){}}
+  if(!H)H=hNew(room);H.players.forEach(p=>{p.online=false});
+  let me=null;try{me=JSON.parse(localStorage.getItem(CFG.pref+'me')||'null')}catch(e){}
+  if(!me){me={pid:'h'+rid(),key:rid()};localStorage.setItem(CFG.pref+'me',JSON.stringify(me))}
+  myPid=me.pid;myKey=me.key;myName=localStorage.getItem(CFG.pref+'name')||'';H.players.forEach(p=>{if(p.pid===myPid)p.online=true});
+  history.replaceState(null,'','?host='+room);
+  setNet('connecting');mq=conn();
+  mq.on('connect',()=>{setNet('ok');mq.subscribe(TOP(room)+'/up',{qos:1});hPub()});
+  mq.on('reconnect',()=>setNet('connecting'));mq.on('offline',()=>setNet('bad'));mq.on('error',()=>{});
+  mq.on('message',(t,b)=>{let m;try{m=JSON.parse(b.toString())}catch(e){return}hostMsg(m)});
+  setInterval(hostTick,1000);hPub();
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function hDeal(){const alive=H.players.filter(p=>p.alive).length,nb=Math.max(1,Math.min(NT-12,alive-1));const b=[];for(let i=0;i<nb;i++)b.push('b');for(const k in SPN)for(let i=0;i<SPN[k];i++)b.push(k);while(b.length<NT)b.push('e');H.board=shuffle(b);H.tiles=new Array(NT).fill(null)}
+function hEv(o){o.i=++H.ei;H.ev=o}
+function aliveOrder(){return H.order.filter(pid=>{const p=H.players.find(x=>x.pid===pid);return p&&p.alive})}
+function hNextTurn(skip){if(aliveOrder().length<=1){hFinish();return}
+  const L=H.order.length;let i=Math.max(0,H.order.indexOf(H.turn)),steps=skip?2:1,guard=0;
+  while(steps>0&&guard++<200){i=((i+H.dir)%L+L)%L;const p=H.players.find(x=>x.pid===H.order[i]);if(p&&p.alive)steps--}
+  H.turn=H.order[i]}
+function hFinish(){if(H.phase!=='play')return;const a=H.players.filter(p=>p.alive);H.winner=a.length?a[0].pid:null;H.phase='end';H.turn=null;if(H.winner)H.log.push('🏆 '+(a[0].name)+' فاز!')}
+function hostMsg(m){
+  if(!m||typeof m!=='object')return;const pid=String(m.pid||'').slice(0,24),key=String(m.key||'').slice(0,24);if(!pid||!key||H.kicked.includes(pid))return;
+  let p=H.players.find(x=>x.pid===pid);if(p&&p.key!==key)return;
+  if(m.t==='join'){const name=String(m.name||'').trim().slice(0,16);if(!name)return;
+    if(p){p.online=true;p.seen=Date.now();p.name=name}else{if(H.players.length>=30)return;p={pid,key,name,online:true,seen:Date.now(),alive:H.phase!=='play'};H.players.push(p)}hPub();return}
+  if(!p)return;p.seen=Date.now();if(!p.online){p.online=true;hPub()}
+  if(m.t==='flip'&&H.phase==='play'&&pid===H.turn)hFlip(Number(m.i),false)}
+function hFlip(i,byHost){if(!(i>=0&&i<NT)||H.tiles[i])return;const p=H.players.find(x=>x.pid===H.turn);if(!p)return;
+  const k=H.board[i];H.tiles[i]=k;
+  if(k==='b'){
+    if(p.sh){p.sh=false;H.log.push(`🛡️ ${p.name} قلب قنبلة بس الدرع حماه!`);hEv({k:'bomb',t:i,n:p.name,sh:1});hNextTurn(false)}
+    else{p.alive=false;H.out.push(p.pid);H.log.push(`💥 ${p.name} انفجرت فيه القنبلة!`);hEv({k:'bomb',t:i,n:p.name});hNextTurn(false)}}
+  else if(k==='e'){H.log.push(`✅ ${p.name} نجا`);hEv({k:'safe',t:i,n:p.name});hNextTurn(false)}
+  else{hEv({k:'sp',t:i,n:p.name,s:k});
+    if(k==='sh'){p.sh=true;H.log.push(`🛡️ ${p.name} لقى درع!`);hNextTurn(false)}
+    else if(k==='sk'){H.log.push(`⏭️ ${p.name} طلع له تخطّي — اللي بعده يفوته الدور`);hNextTurn(true)}
+    else if(k==='rv'){H.dir=-H.dir;H.log.push(`🔄 ${p.name} عكس الدور!`);hNextTurn(false)}
+    else if(k==='ag'){H.log.push(`😈 ${p.name} لازم يقلب مربع ثاني!`)}}
+  if(H.phase==='play'){const alive=H.players.filter(x=>x.alive).length,bl=H.board.filter((x,j)=>x==='b'&&!H.tiles[j]).length,tl=H.tiles.filter(t=>!t).length;
+    if(alive<=1)hFinish();
+    else if(bl===0||tl===0){hDeal();H.log.push('🔁 لوحة جديدة!');setTimeout(()=>{if(H.ev&&H.ev.k!=='new'){hEv({k:'new'});hPub()}},2400)}}
+  hPub()}
+function hostTick(){if(!H)return;const t=Date.now();let ch=false;
+  H.players.forEach(p=>{if(p.pid!==myPid&&p.online&&t-(p.seen||0)>15000){p.online=false;ch=true}});
+  if(ch||t-hLastPub>4000)hPub()}
+function hStart(){const ps=H.players.filter(p=>p.online||p.pid===myPid);if(ps.length<2){alert('لازم لاعبين اثنين على الأقل');return}
+  H.players=ps;ps.forEach(p=>{p.alive=true;p.sh=false});H.order=shuffle(ps.map(p=>p.pid));H.dir=1;H.turn=H.order[0];H.out=[];H.winner=null;
+  H.phase='play';hDeal();const nb=H.board.filter(x=>x==='b').length;H.log=[`💣 بدأت اللعبة! ${nb} قنبلة تحت ${NT} مربع — يبدأ ${ps.find(p=>p.pid===H.turn).name}`];hEv({k:'start'});hPub()}
+function hRandom(){const c=H.tiles.map((t,i)=>t?-1:i).filter(i=>i>=0);if(!c.length)return;if(!confirm('تقلب مربع عشوائي عن '+(H.players.find(x=>x.pid===H.turn)||{}).name+'؟'))return;hFlip(c[Math.floor(Math.random()*c.length)],true)}
+function hSkip(){const p=H.players.find(x=>x.pid===H.turn);if(!confirm('تتخطى دور '+(p?p.name:'')+'؟'))return;H.log.push('⏭ المضيف تخطّى دور '+(p?p.name:''));hNextTurn(false);hPub()}
+function hEnd(){if(confirm('تنهي اللعبة؟')){H.phase='lobby';hPub()}}
+function hLobby(){H.phase='lobby';hPub()}
+function hKick(pid){const p=H.players.find(x=>x.pid===pid);if(!p||!confirm('طرد '+p.name+'؟'))return;H.players=H.players.filter(x=>x.pid!==pid);if(pid!==myPid)H.kicked.push(pid);hPub()}
+function hJoin(){const n=(document.getElementById('hn').value||'').trim();if(!n)return;localStorage.setItem(CFG.pref+'name',n);myName=n;hostMsg({t:'join',name:n,pid:myPid,key:myKey})}
+function copyLink(){const l=DIR+'bomb.html?r='+ROOM;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>{const b=document.getElementById('cpy');if(b)b.textContent='تم النسخ ✔'}).catch(()=>prompt('انسخ الرابط:',l))}
+
+// ================= PLAYER =================
+let lastMsg=0,joinAt=0;
+function playerStart(room){
+  ROOM=room;myPid=sessionStorage.getItem(CFG.pref+'pid')||('p'+rid());myKey=sessionStorage.getItem(CFG.pref+'key')||rid();
+  sessionStorage.setItem(CFG.pref+'pid',myPid);sessionStorage.setItem(CFG.pref+'key',myKey);
+  myName=localStorage.getItem(CFG.pref+'name')||'';joined=sessionStorage.getItem(CFG.pref+'j_'+room)==='1'&&!!myName;watching=!joined&&sessionStorage.getItem(CFG.pref+'w_'+room)==='1';
+  setNet('connecting');mq=conn();
+  mq.on('connect',()=>{setNet('ok');mq.subscribe(TOP(room)+'/state',{qos:0});if(joined)sendUp({t:'join',name:myName})});
+  mq.on('reconnect',()=>setNet('connecting'));mq.on('offline',()=>setNet('bad'));mq.on('error',()=>{});
+  mq.on('message',(t,b)=>{let m;try{m=JSON.parse(b.toString())}catch(e){return}lastMsg=Date.now();if(t.endsWith('/state'))onState(m)});
+  joinAt=Date.now();
+  setInterval(()=>{if(joined)sendUp({t:'hb'});if(joined&&S&&!S.players.some(p=>p.pid===myPid)&&Date.now()-joinAt>4000){joinAt=Date.now();sendUp({t:'join',name:myName})}
+    if(net==='ok'&&(joined||watching)&&Date.now()-Math.max(lastMsg,joinAt)>15000)setNet('nohost');else if(net==='nohost'&&Date.now()-lastMsg<15000)setNet('ok')},4000);
+  render();
+}
+function pJoin(){const n=(document.getElementById('nm').value||'').trim().slice(0,16);if(!n)return;myName=n;localStorage.setItem(CFG.pref+'name',n);joined=true;watching=false;joinAt=Date.now();sessionStorage.setItem(CFG.pref+'j_'+ROOM,'1');sessionStorage.removeItem(CFG.pref+'w_'+ROOM);ac();sendUp({t:'join',name:n});window._lh=null;render()}
+function pWatch(){watching=true;sessionStorage.setItem(CFG.pref+'w_'+ROOM,'1');window._lh=null;render()}
+function pPlay(){watching=false;sessionStorage.removeItem(CFG.pref+'w_'+ROOM);window._lh=null;$app.innerHTML=joinHTML()}
+
+const newCode=()=>String(100000000+Math.floor(Math.random()*900000000));
+function landing(){const last=localStorage.getItem(CFG.pref+'last');
+  $app.innerHTML=`<div class="card center" style="max-width:480px;margin:20px auto"><div class="big">💣</div><h2>القنبلة</h2><p class="mut">اقلب مربع… وادعي ما تطلع لك القنبلة 😬</p>
+    <button class="btn" onclick="hostStart(newCode(),true)">👑 أنا المضيف — أنشئ لعبة</button>
+    ${last?`<div style="height:8px"></div><button class="btn sec" onclick="hostStart('${esc(last)}',false)">↩ ارجع للعبتك (كود ${esc(last)})</button>`:''}
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="9" placeholder="الكود"><div style="height:8px"></div>
+    <button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{9}$/.test(c))location.href='?r='+c">دخول</button><div style="height:8px"></div>
+    <button class="btn sec sm" onclick="location.href=DIR">🏠 الواجهة الرئيسية</button></div>`}
+if(typeof mqtt==='undefined')$app.innerHTML='<div class="card center">ما قدرنا نحمّل الصفحة، حدّثها.</div>';
+else if(P.get('host'))hostStart(P.get('host'),false);
+else if(P.get('r'))playerStart(P.get('r'));
+else if(P.get('new'))hostStart(newCode(),true);
+else landing();
+</script>
+</body>
+</html>
