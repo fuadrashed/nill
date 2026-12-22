@@ -69,7 +69,14 @@ const PHYS=[
   {k:'g',q:'ولد ولا بنت؟',o:['👦 ولد','👧 بنت'],skip:0},
   {k:'h',q:'كم طولك تقريباً؟',o:['أقل من 160 سم','160 – 170 سم','170 – 180 سم','180 – 190 سم','أكثر من 190 سم'],skip:1},
   {k:'w',q:'كم وزنك تقريباً؟',o:['أقل من 60 كغ','60 – 75 كغ','75 – 90 كغ','90 – 105 كغ','أكثر من 105 كغ'],skip:1},
-  {k:'c',q:'وش لونك المفضّل؟',col:['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#a855f7','#ec4899','#111111','#ffffff','#8b5a2b'],cn:['أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','أسود','أبيض','بني'],skip:1}];
+  {k:'c',q:'وش لونك المفضّل؟',col:['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#a855f7','#ec4899','#111111','#ffffff','#8b5a2b'],cn:['أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','أسود','أبيض','بني'],skip:1},
+  // dream partner — %F% becomes فارس/فارسة by the gender answer
+  {k:'d1',dn:'الطول',q:'%F% أحلامك… طوله؟',o:['أطول مني','نفس طولي تقريباً','أقصر مني','ما يهمني'],skip:1},
+  {k:'d2',dn:'العمر',q:'%F% أحلامك… عمره؟',o:['أكبر مني','نفس عمري','أصغر مني','ما يهمني'],skip:1},
+  {k:'d3',dn:'أهم صفة',q:'وش أهم صفة لازم تكون في %F% أحلامك؟',o:['الدين والأخلاق','الطيبة والحنان','خفة الدم','الذكاء والطموح','الجمال والأناقة'],skip:1},
+  {k:'d4',dn:'شخصيته',q:'%F% أحلامك… شخصيته؟',o:['هادي ورايق','اجتماعي وسوالف','رومانسي','جدّي ومنظّم','مغامر ويحب التجديد'],skip:1},
+  {k:'d5',dn:'الطلعة المثالية',q:'الطلعة المثالية مع %F% أحلامك؟',o:['كشتة وبر 🏕️','عشاء في مطعم فخم 🍽️','سفرة 🧳','جلسة بالبيت وفيلم 🍿','بحر ونسمة 🌊'],skip:1}];
+function phQ(ph,ans){const g=(ans||[])[0];return ph.q.replace(/%F%/g,g===1?'فارس':g===0?'فارسة':'فارس/فارسة')}
 // Mini-IPIP (Donnellan, Oswald, Baird & Lucas, 2006) — 20 items, IPIP public domain. f: trait, r: reverse-keyed
 const IPIP=[
   {t:'أنا روح الجلسة ووناستها',f:'E'},
@@ -139,7 +146,8 @@ function spinAnim(){clearInterval(spinT);const names=S.players.filter(p=>!p.spec
   spinT=setInterval(()=>{const e=document.getElementById('spn');if(!e||!S||S.phase!=='spin'){clearInterval(spinT);return}e.textContent=names[i++%names.length]||'';sTick();if(Date.now()-t0>2600){clearInterval(spinT)}},110)}
 
 // ---- UI
-function physTxt(ans){const out=[];PHYS.forEach((q,i)=>{const v=ans[i];if(v==null)return;if(v===-1){out.push(`<span class="chip">${({h:'📏 الطول',w:'⚖️ الوزن',c:'🎨 اللون'})[q.k]||''}: 🙈</span>`);return}
+function dreamTxt(ans){const out=[];PHYS.forEach((q,i)=>{if(!q.dn)return;const v=ans[i];if(v==null||v===-1)return;out.push(`<div><span>${q.dn}</span><b>${esc(q.o[v])}</b></div>`)});if(!out.length)return'';return `<div style="margin-top:10px"><div style="font-weight:800;margin-bottom:6px">💘 ${ans[0]===0?'فارسة':ans[0]===1?'فارس':'فارس/فارسة'} أحلامه${ans[0]===1?'ا':''}</div><div class="hist" style="max-height:none;text-align:right">${out.join('')}</div></div>`}
+function physTxt(ans){const out=[];PHYS.forEach((q,i)=>{const v=ans[i];if(v==null||q.dn)return;if(v===-1){out.push(`<span class="chip">${({h:'📏 الطول',w:'⚖️ الوزن',c:'🎨 اللون'})[q.k]||''}: 🙈</span>`);return}
   if(q.col)out.push(`<span class="chip"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${q.col[v]};border:1px solid #fff8"></span> ${q.cn[v]}</span>`);
   else out.push(`<span class="chip">${q.k==='h'?'📏 ':q.k==='w'?'⚖️ ':''}${esc(q.o[v])}</span>`)});return out.join('')}
 function qInfo(i){return i<PHYS.length?{ph:PHYS[i]}:{it:IPIP[i-PHYS.length]}}
@@ -147,12 +155,12 @@ function ansLabel(i,v){if(v==null)return'';if(v===-1)return'🙈 تخطّى';con
 function resultHTML(r){const sc=r.sc,name=nameOf(r.pid);
   const ranked=TR.slice().sort((a,b)=>sc[b.f]-sc[a.f]);const top=ranked[0];
   return `<div class="card"><div class="center"><div class="big">🪑</div><div class="mut">تحليل شخصية</div><div style="font-size:30px;font-weight:900;color:var(--gold)">${esc(name)}</div>
-    <div class="phys">${physTxt(r.ans)}</div>
+    <div class="phys">${physTxt(r.ans)}</div>${dreamTxt(r.ans)}
     <div style="margin-top:8px;font-weight:800">أبرز صفة: ${top.e} ${top.n}</div></div>
     ${TR.map(t=>{const v=sc[t.f];return `<div class="tr"><div class="h"><span>${t.e} ${t.n}</span><span style="color:${t.c}">${v}٪</span></div><div class="bar"><i style="width:${Math.max(3,v)}%;background:${t.c}"></i></div><div class="d">${t[lvl(v)]}</div></div>`}).join('')}
     <p class="small mut center" style="margin:10px 0 0">مبني على اختبار Mini-IPIP العلمي (العوامل الخمسة الكبرى) — 20 سؤال. النسبة = درجته من أعلى درجة ممكنة. وصف للشخصية، مو تشخيص نفسي.</p></div>`}
 function lobbyList(){return S.players.map(p=>`<span class="chip ${(S.done||[]).includes(p.pid)?'done':''}"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)}${p.pid===myPid?' (أنت)':''}${(S.done||[]).includes(p.pid)?' ✅':''}${isHost?`<span class="x" onclick="hKick('${p.pid}')">✕</span>`:''}</span>`).join('')||'<span class="mut">ما دخل أحد للحين</span>'}
-const HOWTO=`<div class="card small mut">🪑 <b>طريقة اللعب:</b> اللعبة تختار واحد عشوائي يقعد على الكرسي، ويجاوب <b>4 أسئلة سريعة</b> (ولد/بنت، الطول، الوزن، لونه المفضّل) وبعدها <b>20 جملة عن شخصيته</b> من اختبار Mini-IPIP العلمي. كل الأسئلة والأجوبة تطلع للكل لحظة بلحظة 👀 وبالنهاية يطلع <b>تحليل شخصيته</b> بالعوامل الخمسة الكبرى، وبعدها الكرسي ينتقل للي بعده.</div>`;
+const HOWTO=`<div class="card small mut">🪑 <b>طريقة اللعب:</b> اللعبة تختار واحد عشوائي يقعد على الكرسي، ويجاوب <b>4 أسئلة سريعة</b> (ولد/بنت، الطول، الوزن، لونه المفضّل) و<b>5 أسئلة عن فارس/فارسة أحلامه</b> 💘 وبعدها <b>20 جملة عن شخصيته</b> من اختبار Mini-IPIP العلمي. كل الأسئلة والأجوبة تطلع للكل لحظة بلحظة 👀 وبالنهاية يطلع <b>تحليل شخصيته</b> بالعوامل الخمسة الكبرى، وبعدها الكرسي ينتقل للي بعده.</div>`;
 function render(){
   if(!isHost&&!joined&&!watching){if(!document.getElementById('nm'))$app.innerHTML=joinHTML();return}
   if(!S){$app.innerHTML=`<div class="card center"><h2>جاري الدخول…</h2><p class="mut">${net==='nohost'?'تأكد إن المضيف فاتح الصفحة':'لحظات'}</p></div>`;return}
@@ -172,8 +180,8 @@ function render(){
   if(S.phase==='ask'){
     const i=S.qi,mine=S.chair===myPid,{ph,it}=qInfo(i),cur=S.ans[i],done=S.ans.filter(x=>x!=null).length;
     h+=`<div class="card center"><div class="seat">🪑 على الكرسي: <b>${esc(nameOf(S.chair))}</b>${mine?' (أنت!)':''}</div>
-      <div class="prog"><i style="width:${done/NQ*100}%"></i></div><div class="small mut">سؤال ${i+1} من ${NQ} · ${ph?'أسئلة سريعة':'الشخصية'}</div>`;
-    if(ph){h+=`<div class="q">${esc(ph.q)}</div>`;
+      <div class="prog"><i style="width:${done/NQ*100}%"></i></div><div class="small mut">سؤال ${i+1} من ${NQ} · ${ph?(ph.dn?'💘 فارس/فارسة الأحلام':'أسئلة سريعة'):'الشخصية'}</div>`;
+    if(ph){h+=`<div class="q">${esc(phQ(ph,S.ans))}</div>`;
       if(ph.col)h+=`<div class="cols">${ph.col.map((c,k)=>`<span class="col ${cur===k?'pick':''}" style="background:${c}" ${mine?`onclick="ans(${k})"`:''} title="${ph.cn[k]}"></span>`).join('')}</div>`;
       else h+=`<div class="opts">${ph.o.map((o,k)=>`<button class="op ${cur===k?'pick':''} ${mine?'can':''}" ${mine?`onclick="ans(${k})"`:'disabled'}>${esc(o)}</button>`).join('')}</div>`;
       if(ph.skip&&mine)h+=`<button class="btn sec sm skip" onclick="ans(-1)">🙈 تخطّى السؤال</button>`}
@@ -182,7 +190,7 @@ function render(){
     if(!mine)h+=`<div class="small mut" style="margin-top:10px">👀 تشوف جوابه لحظة ما يضغط</div>`;
     if(mine&&i>0)h+=`<button class="btn sec sm" style="margin-top:8px" onclick="back()">↩️ رجوع للسؤال اللي قبل</button>`;
     h+=`</div>`;
-    const hist=[];for(let k=0;k<NQ;k++){if(S.ans[k]==null||k===i)continue;const q=qInfo(k);hist.push(`<div><span>${esc(q.ph?q.ph.q:'«'+q.it.t+'»')}</span><b>${esc(ansLabel(k,S.ans[k]))}</b></div>`)}
+    const hist=[];for(let k=0;k<NQ;k++){if(S.ans[k]==null||k===i)continue;const q=qInfo(k);hist.push(`<div><span>${esc(q.ph?phQ(q.ph,S.ans):'«'+q.it.t+'»')}</span><b>${esc(ansLabel(k,S.ans[k]))}</b></div>`)}
     if(hist.length)h+=`<div class="card"><h3>📝 أجوبته</h3><div class="hist">${hist.reverse().join('')}</div></div>`;
     if(isHost)h+=`<div class="row2"><button class="btn sec sm" onclick="hSkipChair()">⏭ تخطي هالشخص</button><button class="btn sec sm" onclick="hToLobby()">⏹ إيقاف</button></div>`;
     setHTML(h);return}
