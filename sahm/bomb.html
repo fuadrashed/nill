@@ -104,7 +104,7 @@ function onState(s){const old=S;S=s;
 // ---- UI
 function playersHTML(){return S.players.map(p=>`<span class="chip ${p.alive===false&&S.phase!=='lobby'?'dead':''} ${S.phase==='play'&&S.turn===p.pid?'turn':''}"><span class="dot ${p.online?'':'off'}"></span>${esc(p.name)}${p.pid===myPid?' (أنت)':''}${p.sh&&S.phase==='play'?' 🛡️':''}${p.alive===false&&S.phase!=='lobby'?' 💀':''}${isHost&&S.phase==='lobby'?`<span class="x" onclick="hKick('${p.pid}')">✕</span>`:''}</span>`).join('')||'<span class="mut small">ما دخل أحد للحين</span>'}
 const HOWTO=`<div class="card small mut">💣 <b>طريقة اللعب:</b> فيه ${NT} مربع مقلوب، وتحتها <b>قنابل بعدد اللاعبين ناقص واحد</b>. بالدور، كل لاعب يقلب مربع (خذ راحتك، ما فيه وقت). اللي تطلع له <b>قنبلة 💥 يطلع</b> من اللعبة، و<b>آخر واحد يبقى يفوز</b> 🏆<br>
-<b>مفاجآت تحت المربعات:</b> 🛡️ درع يحميك من قنبلة وحدة · ⏭️ تخطّي: اللي بعدك يفوته الدور · 🔄 عكس: الدور يمشي بالعكس · 😈 لازم تقلب مربع ثاني!</div>`;
+<b>مفاجآت تحت المربعات:</b> 🛡️ درع يحميك من قنبلة وحدة (والقنبلة ترجع تنخبّى) · ⏭️ تخطّي: اللي بعدك يفوته الدور · 🔄 عكس: الدور يمشي بالعكس · 😈 لازم تقلب مربع ثاني!</div>`;
 function render(){
   if(!isHost&&!joined&&!watching){if(!document.getElementById('nm'))$app.innerHTML=joinHTML();return}
   if(!S){$app.innerHTML=`<div class="card center"><h2>جاري الدخول…</h2><p class="mut">${net==='nohost'?'تأكد إن المضيف فاتح الصفحة':'لحظات'}</p></div>`;return}
@@ -163,7 +163,7 @@ function hostStart(room,fresh){
   setInterval(hostTick,1000);hPub();
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function hDeal(){const alive=H.players.filter(p=>p.alive).length,nb=Math.max(1,Math.min(NT-12,alive-1));const b=[];for(let i=0;i<nb;i++)b.push('b');for(const k in SPN)for(let i=0;i<SPN[k];i++)b.push(k);while(b.length<NT)b.push('e');H.board=shuffle(b);H.tiles=new Array(NT).fill(null)}
+function hDeal(){const alive=H.players.filter(p=>p.alive).length,nb=Math.max(1,Math.min(NT-12,alive-1));const b=[];for(let i=0;i<nb;i++)b.push('b');const ns={sh:alive<=3?1:alive<=6?2:3,sk:SPN.sk,rv:SPN.rv,ag:SPN.ag};for(const k in ns)for(let i=0;i<ns[k];i++)b.push(k);while(b.length<NT)b.push('e');H.board=shuffle(b);H.tiles=new Array(NT).fill(null)}
 function hEv(o){o.i=++H.ei;H.ev=o}
 function aliveOrder(){return H.order.filter(pid=>{const p=H.players.find(x=>x.pid===pid);return p&&p.alive})}
 function hNextTurn(skip){if(aliveOrder().length<=1){hFinish();return}
@@ -181,7 +181,7 @@ function hostMsg(m){
 function hFlip(i,byHost){if(!(i>=0&&i<NT)||H.tiles[i])return;const p=H.players.find(x=>x.pid===H.turn);if(!p)return;
   const k=H.board[i];H.tiles[i]=k;
   if(k==='b'){
-    if(p.sh){p.sh=false;H.log.push(`🛡️ ${p.name} قلب قنبلة بس الدرع حماه!`);hEv({k:'bomb',t:i,n:p.name,sh:1});hNextTurn(false)}
+    if(p.sh){p.sh=false;H.log.push(`🛡️ ${p.name} قلب قنبلة بس الدرع حماه!`);{const c=H.tiles.map((t,j)=>t?-1:j).filter(j=>j>=0&&H.board[j]!=='b');if(c.length){H.board[c[Math.floor(Math.random()*c.length)]]='b';H.log.push('💣 القنبلة انخبّت من جديد تحت مربع ثاني!')}}hEv({k:'bomb',t:i,n:p.name,sh:1});hNextTurn(false)}
     else{p.alive=false;H.out.push(p.pid);H.log.push(`💥 ${p.name} انفجرت فيه القنبلة!`);hEv({k:'bomb',t:i,n:p.name});hNextTurn(false)}}
   else if(k==='e'){H.log.push(`✅ ${p.name} نجا`);hEv({k:'safe',t:i,n:p.name});hNextTurn(false)}
   else{hEv({k:'sp',t:i,n:p.name,s:k});
