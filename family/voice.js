@@ -8,7 +8,7 @@
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function roomKey(){
     const q=new URLSearchParams(location.search);
-    const code=q.get('host')||q.get('r')||q.get('room');
+    const code=q.get('host')||q.get('spy')||q.get('r')||q.get('room');
     if(!code||!/^\d{4,8}$/.test(code))return null;
     const page=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
     return page+'-'+code;
