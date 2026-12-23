@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🔪 غرفة الإعدام — قروب سهم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="questions.js"></script><script src="q_islam.js"></script><script src="q_saudi.js"></script><script src="q_geo.js"></script><script src="q_sci.js"></script><script src="q_gen.js"></script><script src="q_more1.js"></script><script src="q_more2.js"></script><script src="q_more3.js"></script>
+<style>
+:root{--gold:#f5c542;--tx:#f3f4f6;--mut:#aab1c5;--card:rgba(12,16,38,.86);--line:rgba(255,255,255,.13);--ok:#22c55e;--red:#dc2626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#070b1e}html,body{margin:0;color:var(--tx);font-family:Tajawal,system-ui,sans-serif;min-height:100%}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.6)),url('bg.jpg') center 30%/cover no-repeat;transition:filter .6s}
+body.dark:before{filter:brightness(.35) sepia(1) hue-rotate(-50deg) saturate(4)}
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:10px 10px 70px}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.logo{font-size:22px;font-weight:900}.logo b{color:#f87171}
+.pill{font-size:12px;padding:4px 10px;border-radius:20px;background:rgba(0,0,0,.45);border:1px solid var(--line)}
+.pill.ok{color:#86efac}.pill.bad{color:#fca5a5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;backdrop-filter:blur(6px)}
+.card.room{background:rgba(40,4,6,.9);border-color:rgba(248,113,113,.5);box-shadow:0 0 30px rgba(220,38,38,.35)}
+.center{text-align:center}.mut{color:var(--mut)}.small{font-size:13px}
+h2{margin:6px 0 10px}h3{margin:0 0 8px;font-size:17px}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;border:0;font:800 17px Tajawal,sans-serif;background:var(--ok);color:#06210f;cursor:pointer}
+.btn.sec{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line)}.btn.gold{background:var(--gold);color:#1a1300}.btn.red{background:var(--red);color:#fff}.btn.sm{padding:9px;font-size:15px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:#fff;font:700 17px Tajawal,sans-serif;text-align:center}
+.code{font-size:32px;font-weight:900;color:var(--gold);letter-spacing:3px}
+.link{direction:ltr;font-size:12px;word-break:break-all;background:rgba(0,0,0,.4);padding:8px;border-radius:10px;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:rgba(0,0,0,.35);border-radius:10px;padding:6px 10px;font-weight:700;display:flex;gap:6px;align-items:center}
+.chip .x{cursor:pointer;opacity:.85}.chip.ghost{opacity:.6}.chip.room{background:rgba(220,38,38,.35)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.off{background:#6b7280}
+.q{font-size:22px;font-weight:900;line-height:1.5;margin:6px 0 12px;text-align:center}
+.opts{display:grid;gap:8px}
+.op{padding:13px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font:800 17px Tajawal,sans-serif;cursor:pointer}
+.op[disabled]{cursor:default}.op.pick{background:rgba(245,197,66,.28);border-color:var(--gold)}
+.op.right{background:rgba(34,197,94,.35);border-color:#22c55e}.op.wrong{background:rgba(220,38,38,.35);border-color:#ef4444}
+.tbar{height:9px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;margin:6px 0 10px}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f5c542);transition:width .25s linear}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--mut);font-size:14px}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.door{aspect-ratio:.65;border-radius:14px 14px 6px 6px;border:3px solid #7c2d12;background:linear-gradient(180deg,#78350f,#451a03);color:#fde68a;font:900 30px Tajawal,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 0 20px rgba(0,0,0,.6)}
+.door small{font-size:12px;color:#fca5a5;font-weight:700}.door.pick{border-color:var(--gold);box-shadow:0 0 18px rgba(245,197,66,.6)}.door.death{background:linear-gradient(180deg,#7f1d1d,#1f0202)}.door[disabled]{cursor:default}
+.react{width:100%;height:170px;border-radius:18px;border:0;font:900 30px Tajawal,sans-serif;color:#fff;cursor:pointer;background:#7f1d1d}
+.react.go{background:#16a34a}
+.race{display:flex;flex-direction:column;gap:8px}
+.lane{position:relative;height:40px;background:rgba(0,0,0,.35);border-radius:10px;overflow:hidden}
+.lane .fin{position:absolute;left:0;top:0;bottom:0;width:8%;background:repeating-linear-gradient(45deg,#fff 0 6px,#111 6px 12px);opacity:.75}
+.lane .pl{position:absolute;top:4px;height:32px;border-radius:9px;padding:0 9px;display:flex;align-items:center;font-weight:900;font-size:14px;white-space:nowrap;transition:right .6s}
+.big{font-size:60px;line-height:1}
+.shake{animation:sh .5s}@keyframes sh{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(6px,3px)}}
+.flash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:ff 2.4s forwards}
+.flash .e{font-size:120px}.flash .m{font-size:26px;font-weight:900;text-shadow:0 3px 10px #000;text-align:center;padding:0 12px}
+.flash.dead{background:radial-gradient(circle,rgba(127,29,29,.85),rgba(0,0,0,.9))}.flash.live{background:radial-gradient(circle,rgba(21,128,61,.75),rgba(0,0,0,.85))}
+@keyframes ff{0%{opacity:0}8%{opacity:1}75%{opacity:1}100%{opacity:0}}
+.sndb{background:rgba(0,0,0,.45);border:1px solid var(--line);color:#fff;border-radius:10px;padding:4px 10px;font-size:18px;cursor:pointer}
+.credit{position:fixed;left:12px;bottom:10px;z-index:5;font-size:12px;font-weight:700;color:#e8dcc0;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:10px;direction:rtl;pointer-events:none}.credit b{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="credit">إنشاء وتطوير: <b>ALZAEEM</b> · 5617052</div>
+<div class="wrap" id="wrap">
+  <div class="hdr"><div class="logo">🔪 غرفة <b>الإعدام</b> <span class="small mut">· قروب سهم</span></div><div style="display:flex;gap:6px;align-items:center"><span id="st"></span><button class="sndb" onclick="toggleSnd()" id="sndb">🔊</button></div></div>
+  <div id="app"></div>
+</div>
+<script>
+"use strict";
+const CFG={topic:'sahm-murder-fuad-v1/',pref:'sahmmurder_',snd:'sahm_snd'};
+const QSECS=20,RSECS=12,FINISH=8,FSECS=14;
+const CH={door:{n:'🚪 الأبواب الثلاثة',d:'ورا باب منها الموت… اختر باب'},react:{n:'⚡ أسرع ضغطة',d:'اضغط أول ما يصير الزر أخضر — الأبطأ يموت، واللي يضغط بدري يموت!'},num:{n:'🔢 خمّن الرقم',d:'خمّن رقم من 1 إلى 100 — الأبعد عن الرقم السري يموت'}};
+
+// ---- utils/net
+const P=new URLSearchParams(location.search);
+const DIR=location.href.split('?')[0].replace(/[^\/]*$/,'');
+const TOP=r=>CFG.topic+r;
+function rid(){return Math.random().toString(36).slice(2,10)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function conn(){return mqtt.connect('wss://public.cloud.shiftr.io',{username:'public',password:'public',clientId:'m'+rid()+rid(),clean:true,reconnectPeriod:2000,keepalive:20,connectTimeout:10000})}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const $app=document.getElementById('app');
+const SND={on:localStorage.getItem(CFG.snd)!=='0',ac:null};
+function ac(){if(!SND.ac)SND.ac=new (window.AudioContext||window.webkitAudioContext)();if(SND.ac.state==='suspended')SND.ac.resume();return SND.ac}
+function tn(f,d,v,f2,type,delay){if(!SND.on)return;try{const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(delay||0);o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sOk=()=>{tn(660,.12,.15,0,'triangle');tn(990,.2,.15,0,'triangle',.1)},sBad=()=>tn(180,.4,.2,90,'sawtooth'),
+  sRoom=()=>{tn(110,1.4,.35,55,'sawtooth');tn(116,1.4,.25,58,'sawtooth');tn(1400,.6,.06,300,'sine',.2)},
+  sBeat=()=>{tn(60,.12,.5,40);tn(55,.12,.4,35,'sine',.18)},sDie=()=>{tn(900,.9,.25,80,'sawtooth');tn(40,1,.5,20)},sLive=()=>{[523,659,784].forEach((f,i)=>tn(f,.25,.15,0,'triangle',i*.09))},
+  sGo=()=>tn(1000,.15,.25,0,'square'),sWin=()=>{[392,523,659,784,1046].forEach((f,i)=>tn(f,.35,.16,0,'triangle',i*.11))},sStep=()=>tn(800,.08,.1,0,'triangle');
+function toggleSnd(){SND.on=!SND.on;localStorage.setItem(CFG.snd,SND.on?'1':'0');document.getElementById('sndb').textContent=SND.on?'🔊':'🔇';if(SND.on)ac()}
+document.getElementById('sndb').textContent=SND.on?'🔊':'🔇';
+function flash(cls,e,m){const d=document.createElement('div');d.className='flash '+cls;d.innerHTML=`<div class="e">${e}</div><div class="m">${esc(m)}</div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2500);if(cls==='dead'){const w=document.getElementById('wrap');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');navigator.vibrate&&navigator.vibrate([200,80,300])}}
+
+let mq=null,ROOM=null,isHost=false,myPid=null,myKey=null,myName='',joined=false,watching=false,S=null,net='',dl=0,goAt=0;
+function setNet(s){net=s;const e=document.getElementById('st');e.innerHTML=s==='ok'?`<span class="pill ok">● متصل</span>`:s==='bad'?'<span class="pill bad">انقطع… نعيد الاتصال</span>':s==='nohost'?'<span class="pill bad">المضيف مو متصل</span>':'<span class="pill">جاري الاتصال…</span>'}
+function pub(sub,obj,opt){if(mq&&mq.connected)mq.publish(TOP(ROOM)+sub,JSON.stringify(obj),opt||{qos:0})}
+function sendUp(m){m.pid=myPid;m.key=myKey;if(isHost)hostMsg(m);else pub('/up',m,{qos:1})}
+function nameOf(pid){const p=S&&S.players.find(x=>x.pid===pid);return p?p.name:'؟'}
+function meP(){return S&&S.players.find(p=>p.pid===myPid)}
+
+// ---- receiving
+let beatT=null;
+function onState(s){const old=S;S=s;dl=Date.now()+(s.left||0);if(s.goIn!=null)goAt=Date.now()+s.goIn;
+  document.body.classList.toggle('dark',s.phase==='room'||s.phase==='roomres');
+  if(old){
+    if(s.phase==='qres'&&old.phase!=='qres'){const me=meP();if(me&&s.right&&s.right.includes(myPid))sOk();else if(me&&s.wrong&&s.wrong.includes(myPid))sBad()}
+    if(s.phase==='room'&&old.phase!=='room')sRoom();
+    if(s.phase==='roomres'&&old.phase!=='roomres'){const d=s.died||[];if(d.includes(myPid)){sDie();flash('dead','💀','مت! صرت شبح 👻 — بس لا تيأس، عندك فرصة بالنهاية')}else if((s.inroom||[]).includes(myPid)){sLive();flash('live','😮‍💨','نجوت!')}else if(d.length)sDie()}
+    if(s.phase==='final'&&old.phase==='final'&&JSON.stringify(s.pos)!==JSON.stringify(old.pos))sStep();
+    if(s.phase==='end'&&old.phase!=='end')sWin()}
+  clearInterval(beatT);if(s.phase==='room'){beatT=setInterval(sBeat,900)}
+  render()}
+
+// ---- UI
+setInterval(()=>{if(!S)return;const l=Math.max(0,dl-Date.now()),tot=S.phase==='room'?RSECS:S.phase==='final'?FSECS:QSECS;
+  const b=document.getElementById('tb');if(b)b.style.width=(l/(tot*1000)*100)+'%';const t=document.getElementById('tt');if(t)t.textContent=Math.ceil(l/1000);
+  const r=document.getElementById('rb');if(r&&S.phase==='room'&&S.ch==='react'&&!r.dataset.done){const go=Date.now()>=goAt&&goAt>0;r.classList.toggle('go',go);const want=go?'اضغط الحين!! ⚡':'انتظر… 😬';if(r.textContent!==want){r.textContent=want;if(go)sGo()}}},100);
+function chipsHTML(){return S.players.map(p=>{const inr=(S.inroom||[]).includes(p.pid)&&(S.phase==='room'||S.phase==='roomres');const ans=(S.answered||[]).includes(p.pid)&&(S.phase==='q'||S.phase==='final'||S.phase==='room');
+  return `<span class="chip ${p.alive?'':'ghost'} ${inr?'room':''}"><span class="dot ${p.online?'':'off'}"></span>${p.alive?'':'👻 '}${esc(p.name)}${p.pid===myPid?' (أنت)':''} <b style="color:var(--gold)">${p.score||0}</b>${ans?' ✅':''}${isHost&&S.phase==='lobby'?`<span class="x" onclick="hKick('${p.pid}')">✕</span>`:''}</span>`}).join('')||'<span class="mut small">ما دخل أحد للحين</span>'}
+const HOWTO=`<div class="card small mut">🔪 <b>طريقة اللعب:</b> الكل يجاوب نفس السؤال بنفس الوقت ⏱️ — الصح ياخذ نقاط، واللي يغلط ينسحب لـ<b>غرفة الإعدام</b> ويلعب تحدي (🚪 الأبواب · ⚡ أسرع ضغطة · 🔢 خمّن الرقم) — يا ينجو يا يموت 💀. الميت يصير <b>شبح 👻</b> ويكمل يجاوب ويجمع نقاط.<br>بالنهاية <b>سباق الهروب 🏃</b>: الأحياء يبدؤون قدّام، والأشباح ورا — كل جواب صح يقدّمك خطوة، وأول واحد يوصل يفوز 🏆</div>`;
+function render(){
+  if(!isHost&&!joined&&!watching){if(!document.getElementById('nm'))$app.innerHTML=joinHTML();return}
+  if(!S){$app.innerHTML=`<div class="card center"><h2>جاري الدخول…</h2><p class="mut">${net==='nohost'?'تأكد إن المضيف فاتح الصفحة':'لحظات'}</p></div>`;return}
+  const me=meP();let h='';
+  if(watching&&!isHost)h+=`<div class="card center small">👀 أنت تتفرج <button class="btn sec sm" style="margin-top:8px" onclick="pPlay()">🎮 أبي ألعب</button></div>`;
+  if(S.phase==='lobby'){
+    if(isHost){const link=DIR+'murder.html?r='+S.room,wa='https://wa.me/?text='+encodeURIComponent('🔪 غرفة الإعدام — قروب سهم\nادخل واكتب اسمك:\n'+link);
+      h+=`<div class="card center"><h3>أرسل الرابط</h3><div class="code">${esc(S.room)}</div><div class="link">${esc(link)}</div><div class="row2"><button class="btn sec sm" id="cpy" onclick="copyLink()">نسخ الرابط</button><a class="btn sec sm" style="text-decoration:none;text-align:center" href="${wa}" target="_blank">واتساب</a></div></div>
+        <button class="btn red" style="position:sticky;top:8px;z-index:20;font-size:21px;box-shadow:0 6px 20px rgba(0,0,0,.5)" onclick="hStart()">🔪 ابدأ اللعبة</button><div style="height:10px"></div>
+        ${me?'':`<div class="card center"><h3>تبي تلعب معهم؟</h3><div class="row2"><input id="hn" maxlength="16" placeholder="اسمك" onkeydown="if(event.key==='Enter')hJoin()" value="${esc(localStorage.getItem(CFG.pref+'name')||'')}"><button class="btn sm" onclick="hJoin()">ادخل كلاعب</button></div></div>`}
+        <div class="card"><select onchange="hSet(this.value)">${[6,8,10,12].map(n=>`<option value="${n}" ${S.nq===n?'selected':''}>عدد الأسئلة قبل السباق: ${n}</option>`).join('')}</select></div>`}
+    else if(!watching)h+=`<div class="card center"><h2>هلا ${esc(myName)} 👋</h2><p class="mut">انتظر المضيف يبدأ… 😈</p></div>`;
+    h+=`<div class="card"><h3>اللاعبين (${S.players.length})</h3><div class="chips">${chipsHTML()}</div></div>`;
+    if(isHost)h+=`<button class="btn sec sm" onclick="location.href=DIR">🏠 الواجهة الرئيسية</button><div style="height:10px"></div>`;
+    h+=HOWTO;setHTML(h);return}
+  if(S.phase==='q'||S.phase==='qres'){const Q=S.q,mine=me&&S.phase==='q',pick=S.my&&S.my[myPid];
+    h+=`<div class="card"><div class="top"><span>سؤال ${S.qn} من ${S.nq}</span><span>${S.phase==='q'?'⏳ <span id="tt"></span>':''}</span></div>${S.phase==='q'?'<div class="tbar"><i id="tb" style="width:100%"></i></div>':''}
+      <div class="q">${esc(Q.t)}</div><div class="opts">${Q.o.map((o,k)=>{let c='';if(S.phase==='qres'){if(k===S.ans)c='right';else if(pick===k)c='wrong'}else if(pick===k)c='pick';
+        return `<button class="op ${c}" ${mine&&pick==null?`onclick="answer(${k})"`:'disabled'}>${esc(o)}</button>`}).join('')}</div>
+      ${S.phase==='q'&&me&&pick!=null?'<div class="center mut" style="margin-top:8px">✅ جوابك وصل… انتظر الباقين</div>':''}
+      ${S.phase==='qres'?`<div class="center" style="margin-top:10px;font-weight:800">${(S.wrongAlive||[]).length?`😱 ${S.wrongAlive.map(nameOf).join('، ')} ${S.wrongAlive.length>1?'رايحين':'رايح'} لغرفة الإعدام…`:'😎 ما أحد راح لغرفة الإعدام هالمرة'}</div>`:''}</div>`;
+    h+=`<div class="card"><div class="chips">${chipsHTML()}</div></div>`;setHTML(h);return}
+  if(S.phase==='room'||S.phase==='roomres'){const inr=(S.inroom||[]).includes(myPid),c=CH[S.ch];
+    h+=`<div class="card room center"><div class="big">🔪</div><h2 style="color:#fca5a5">غرفة الإعدام</h2><div style="font-weight:800">${S.inroom.map(nameOf).join('، ')}</div>
+      <div style="margin:10px 0;font-size:19px;font-weight:900">${c.n}</div><div class="mut">${c.d}</div>${S.phase==='room'?'<div class="tbar"><i id="tb" style="width:100%"></i></div>':''}`;
+    if(S.phase==='room'){
+      if(inr&&!(S.answered||[]).includes(myPid)){
+        if(S.ch==='door')h+=`<div class="doors">${[0,1,2].map(i=>`<button class="door" onclick="roomAct(${i})">🚪<small>باب ${i+1}</small></button>`).join('')}</div>`;
+        else if(S.ch==='react')h+=`<button class="react" id="rb" onpointerdown="tapReact()">انتظر… 😬</button>`;
+        else h+=`<div class="row2"><input id="ng" inputmode="numeric" maxlength="3" placeholder="1 – 100" onkeydown="if(event.key==='Enter')sendNum()"><button class="btn red" onclick="sendNum()">أرسل</button></div>`}
+      else if(inr)h+=`<div style="margin-top:10px;font-weight:800">✅ اخترت… الحين ننتظر المصير 😬</div>`;
+      else h+=`<div style="margin-top:10px" class="mut">👀 تتفرج… ${(S.answered||[]).length}/${S.inroom.length} خلصوا</div>`}
+    else{h+=`<div style="margin-top:10px;font-size:17px">${S.reveal||''}</div><div style="margin-top:10px;font-size:20px;font-weight:900">${(S.died||[]).length?'💀 '+S.died.map(nameOf).join('، ')+' مات':'😮‍💨 الكل نجا!'}</div>`}
+    h+=`</div><div class="card"><div class="chips">${chipsHTML()}</div></div>`;setHTML(h);return}
+  if(S.phase==='finalintro'||S.phase==='final'){const Q=S.q,pick=S.my&&S.my[myPid];
+    h+=`<div class="card"><h3 class="center">🏃 سباق الهروب — أول واحد يوصل 🏁 يفوز</h3><div class="race">${S.players.map(p=>{const pos=(S.pos||{})[p.pid]||0,pc=Math.min(1,pos/FINISH)*66+1;return `<div class="lane"><div class="fin"></div><div class="pl" style="right:${4+pc}%;background:${p.alive?'#2563eb':'#6b7280'}">${p.alive?'🏃':'👻'} ${esc(p.name)} · ${pos}/${FINISH}</div></div>`}).join('')}</div></div>`;
+    if(S.phase==='finalintro')h+=`<div class="card center"><h2>🏃 بدأ سباق الهروب!</h2><p class="mut">الأحياء يبدؤون قدّام 🏃 والأشباح ورا 👻 — كل جواب صح = خطوة، والأسرع ياخذ خطوة زيادة ⚡</p></div>`;
+    else h+=`<div class="card"><div class="top"><span>سؤال الهروب</span><span>⏳ <span id="tt"></span></span></div><div class="tbar"><i id="tb" style="width:100%"></i></div><div class="q">${esc(Q.t)}</div>
+      <div class="opts">${Q.o.map((o,k)=>`<button class="op ${pick===k?'pick':''}" ${me&&pick==null?`onclick="answer(${k})"`:'disabled'}>${esc(o)}</button>`).join('')}</div></div>`;
+    setHTML(h);return}
+  if(S.phase==='end'){const ps=S.players.slice().sort((a,b)=>((S.pos||{})[b.pid]||0)-((S.pos||{})[a.pid]||0)||(b.score||0)-(a.score||0));
+    h+=`<div class="card center"><div class="big">🏆</div><div class="mut">هرب من الغرفة وفاز</div><div style="font-size:34px;font-weight:900;color:var(--gold)">${esc(nameOf(S.winner))}</div></div>
+      <div class="card"><h3>📊 الترتيب</h3>${ps.map((p,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid var(--line)"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${p.alive?'':'👻 '}${esc(p.name)}</span><span>🏁 ${(S.pos||{})[p.pid]||0} · <b style="color:var(--gold)">${p.score||0}</b></span></div>`).join('')}</div>`;
+    if(isHost)h+=`<button class="btn red" onclick="hStart()">🔁 جولة جديدة</button><div style="height:8px"></div><div class="row2"><button class="btn sec sm" onclick="hLobby()">👥 اللاعبين</button><button class="btn sec sm" onclick="location.href=DIR">🏠 الواجهة الرئيسية</button></div>`;
+    else h+=`<div class="card center mut">انتظر المضيف يبدأ جولة جديدة 🔪</div>`;
+    setHTML(h)}
+}
+function setHTML(h){if(h===window._lh)return;window._lh=h;const keep={};['hn','nm','ng'].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=[e.value,document.activeElement===e]});$app.innerHTML=h;for(const id in keep){const e=document.getElementById(id);if(e){e.value=keep[id][0];if(keep[id][1])e.focus()}}}
+function answer(k){ac();sendUp({t:'a',k,qn:S.qn,ph:S.phase})}
+function roomAct(v){ac();sendUp({t:'r',v,rn:S.rn})}
+function tapReact(){const r=document.getElementById('rb');if(!r||r.dataset.done)return;r.dataset.done=1;const early=!(goAt>0&&Date.now()>=goAt);r.textContent=early?'😱 ضغطت بدري!':'✅ وصل';roomAct(early?-1:Date.now()-goAt)}
+function sendNum(){const e=document.getElementById('ng');const v=parseInt(e&&e.value,10);if(!(v>=1&&v<=100)){e&&e.focus();return}roomAct(v)}
+function joinHTML(){return `<div class="card center" style="max-width:440px;margin:20px auto"><div class="big">🔪</div><h2>غرفة الإعدام</h2><p class="mut">اكتب اسمك وادخل… إذا تتجرأ 😈</p><input id="nm" maxlength="16" placeholder="اسمك" value="${esc(myName)}" autocomplete="off" onkeydown="if(event.key==='Enter')pJoin()"><div style="height:10px"></div><button class="btn red" onclick="pJoin()">🎮 ادخل كلاعب</button><div style="height:8px"></div><button class="btn sec" onclick="pWatch()">👀 تفرّج بس</button><p class="small mut">الكود: ${esc(ROOM)}</p></div>`}
+
+// ================= HOST =================
+let H=null,hLastPub=0,QB=null;
+function qBank(){if(!QB)QB=shuffle((window.SAHM_Q||[]).map((x,i)=>i));return QB}
+function nextQ(){if(!H.qi)H.qi=0;const b=qBank();const raw=window.SAHM_Q[b[H.qi++%b.length]];const o=shuffle(raw.slice(1,5));return{t:raw[0],o,ans:o.indexOf(raw[1])}}
+function hNew(room){return{room,phase:'lobby',players:[],kicked:[],nq:8,qn:0,q:null,my:{},answered:[],at:{},right:[],wrong:[],wrongAlive:[],inroom:[],ch:null,rn:0,rv:{},secret:null,died:[],reveal:'',pos:{},winner:null,until:0,lastCh:null}}
+function hSave(){try{localStorage.setItem(CFG.pref+'host_'+H.room,JSON.stringify(H));localStorage.setItem(CFG.pref+'last',H.room)}catch(e){}}
+function hPublic(){const t=Date.now(),showAns=H.phase==='qres';
+  return{room:H.room,phase:H.phase,nq:H.nq,qn:H.qn,q:H.q?{t:H.q.t,o:H.q.o}:null,ans:showAns?H.q.ans:null,my:(H.phase==='qres'||H.phase==='q'||H.phase==='final')?H.my:{},answered:H.answered,right:H.right,wrong:H.wrong,wrongAlive:H.wrongAlive,
+    inroom:H.inroom,ch:H.ch,rn:H.rn,died:H.died,reveal:H.reveal,pos:H.pos,winner:H.winner,left:Math.max(0,H.until-t),goIn:H.phase==='room'&&H.ch==='react'?H.goAt-t:null,
+    players:H.players.map(p=>({pid:p.pid,name:p.name,online:p.online,alive:p.alive,score:p.score}))}}
+function hPub(){const s=hPublic();
+  // hide other players' picks during a live question (show only that someone answered)
+  if(H.phase==='q'||H.phase==='final'){const pub2=Object.assign({},s,{my:{}});pubState(pub2,s)}else pubState(s,s)}
+function pubState(forNet,forMe){pub('/state',forNet,{qos:1,retain:true});hLastPub=Date.now();hSave();onState(Object.assign({},forMe,{my:(H.phase==='q'||H.phase==='final')?{[myPid]:H.my[myPid]}:forMe.my}))}
+function hostStart(room,fresh){
+  isHost=true;ROOM=room;H=null;
+  if(!fresh){try{const s=localStorage.getItem(CFG.pref+'host_'+room);if(s)H=JSON.parse(s)}catch(e){}}
+  if(!H)H=hNew(room);if(H.phase!=='lobby'&&H.phase!=='end')H.phase='lobby';H.players.forEach(p=>{p.online=false});
+  let me=null;try{me=JSON.parse(localStorage.getItem(CFG.pref+'me')||'null')}catch(e){}
+  if(!me){me={pid:'h'+rid(),key:rid()};localStorage.setItem(CFG.pref+'me',JSON.stringify(me))}
+  myPid=me.pid;myKey=me.key;myName=localStorage.getItem(CFG.pref+'name')||'';H.players.forEach(p=>{if(p.pid===myPid)p.online=true});
+  history.replaceState(null,'','?host='+room);
+  setNet('connecting');mq=conn();
+  mq.on('connect',()=>{setNet('ok');mq.subscribe(TOP(room)+'/up',{qos:1});hPub()});
+  mq.on('reconnect',()=>setNet('connecting'));mq.on('offline',()=>setNet('bad'));mq.on('error',()=>{});
+  mq.on('message',(t,b)=>{let m;try{m=JSON.parse(b.toString())}catch(e){return}hostMsg(m)});
+  setInterval(hostTick,250);hPub();
+}
+function active(){return H.players.filter(p=>p.online||p.pid===myPid)}
+function hostMsg(m){
+  if(!m||typeof m!=='object')return;const pid=String(m.pid||'').slice(0,24),key=String(m.key||'').slice(0,24);if(!pid||!key||H.kicked.includes(pid))return;
+  let p=H.players.find(x=>x.pid===pid);if(p&&p.key!==key)return;
+  if(m.t==='join'){const name=String(m.name||'').trim().slice(0,16);if(!name)return;
+    if(p){p.online=true;p.seen=Date.now();p.name=name}else{if(H.players.length>=20)return;p={pid,key,name,online:true,seen:Date.now(),alive:H.phase==='lobby',score:0};H.players.push(p);if(H.phase!=='lobby'&&H.pos)H.pos[pid]=0}hPub();return}
+  if(!p)return;p.seen=Date.now();if(!p.online){p.online=true;hPub()}
+  if(m.t==='a'&&(H.phase==='q'||H.phase==='final')&&m.qn===H.qn&&!H.answered.includes(pid)){const k=Number(m.k);if(!(k>=0&&k<4))return;
+    H.my[pid]=k;H.answered.push(pid);H.at[pid]=Date.now();
+    if(active().every(x=>H.answered.includes(x.pid)))H.until=Date.now();hPub()}
+  if(m.t==='r'&&H.phase==='room'&&m.rn===H.rn&&H.inroom.includes(pid)&&!H.answered.includes(pid)){H.rv[pid]=Number(m.v);H.answered.push(pid);
+    if(H.inroom.every(id=>H.answered.includes(id)||!H.players.find(x=>x.pid===id&&(x.online||x.pid===myPid))))H.until=Date.now();hPub()}
+}
+function hAsk(final){H.q=nextQ();H.qn++;H.my={};H.answered=[];H.at={};H.phase=final?'final':'q';H.until=Date.now()+(final?FSECS:QSECS)*1000;hPub()}
+function hQRes(){const q=H.q;H.right=[];H.wrong=[];
+  const ok=H.players.filter(p=>H.my[p.pid]===q.ans).sort((a,b)=>H.at[a.pid]-H.at[b.pid]);
+  ok.forEach((p,i)=>{const sp=Math.max(0,QSECS*1000-(H.at[p.pid]-(H.until-QSECS*1000)));p.score=(p.score||0)+100+Math.round(Math.max(0,50-i*15));H.right.push(p.pid)});
+  H.players.forEach(p=>{if(H.my[p.pid]!==q.ans)H.wrong.push(p.pid)});
+  H.wrongAlive=H.players.filter(p=>p.alive&&(p.online||p.pid===myPid)&&H.wrong.includes(p.pid)).map(p=>p.pid);
+  H.phase='qres';H.until=Date.now()+3500;hPub()}
+function hRoom(){const opts=['door','react','num'].filter(c=>c!==H.lastCh);H.ch=opts[Math.floor(Math.random()*opts.length)];H.lastCh=H.ch;
+  H.inroom=H.wrongAlive.slice();H.rn++;H.rv={};H.answered=[];H.died=[];H.reveal='';H.phase='room';
+  H.secret=H.ch==='door'?Math.floor(Math.random()*3):H.ch==='num'?1+Math.floor(Math.random()*100):null;
+  H.goAt=Date.now()+2500+Math.random()*3500;H.until=Date.now()+RSECS*1000+(H.ch==='react'?3000:0);hPub()}
+function hRoomRes(){const ids=H.inroom,v=H.rv;let died=[];
+  if(H.ch==='door'){died=ids.filter(id=>v[id]==null||v[id]===H.secret);H.reveal=`💀 باب الموت كان <b>الباب ${H.secret+1}</b>`}
+  else if(H.ch==='react'){const ok=ids.filter(id=>v[id]!=null&&v[id]>=0);died=ids.filter(id=>!(v[id]!=null&&v[id]>=0));
+    if(ok.length>1&&!died.length){const slow=ok.sort((a,b)=>v[b]-v[a])[0];died.push(slow)}else if(ok.length===1&&ids.length===1&&v[ok[0]]>900)died.push(ok[0]);
+    H.reveal=ids.map(id=>`${esc(nameOf2(id))}: ${v[id]==null?'ما ضغط':v[id]<0?'ضغط بدري 😱':v[id]+' ms'}`).join(' · ')}
+  else{const sec=H.secret,dist=id=>v[id]==null?999:Math.abs(v[id]-sec);
+    if(ids.length===1)died=dist(ids[0])>20?ids.slice():[];else{const mx=Math.max(...ids.map(dist));died=ids.filter(id=>dist(id)===mx)}
+    H.reveal=`🔢 الرقم السري: <b>${sec}</b><br>`+ids.map(id=>`${esc(nameOf2(id))}: ${v[id]==null?'—':v[id]}`).join(' · ')}
+  died.forEach(id=>{const p=H.players.find(x=>x.pid===id);if(p)p.alive=false});H.died=died;H.phase='roomres';H.until=Date.now()+4000;hPub()}
+function nameOf2(id){const p=H.players.find(x=>x.pid===id);return p?p.name:'؟'}
+function hFinal(){const alive=H.players.filter(p=>p.alive).sort((a,b)=>(b.score||0)-(a.score||0));H.pos={};
+  H.players.forEach(p=>{H.pos[p.pid]=0});alive.forEach((p,i)=>{H.pos[p.pid]=i===0?4:3});H.phase='finalintro';H.until=Date.now()+4500;H.fq=0;hPub()}
+function hFinalRes(){const q=H.q;const ok=H.players.filter(p=>H.my[p.pid]===q.ans).sort((a,b)=>H.at[a.pid]-H.at[b.pid]);
+  ok.forEach((p,i)=>{H.pos[p.pid]=(H.pos[p.pid]||0)+(i===0?2:1);p.score=(p.score||0)+50});H.fq++;
+  const top=Math.max(...H.players.map(p=>H.pos[p.pid]||0));
+  if(top>=FINISH||H.fq>=12){const lead=H.players.filter(p=>(H.pos[p.pid]||0)===top).sort((a,b)=>(b.score||0)-(a.score||0));H.winner=lead[0].pid;H.phase='end';hPub();return}
+  H.phase='finalintro';H.until=Date.now()+2200;hPub()}
+function hostTick(){if(!H)return;const t=Date.now();let ch=false;
+  H.players.forEach(p=>{if(p.pid!==myPid&&p.online&&t-(p.seen||0)>15000){p.online=false;ch=true}});
+  if(H.phase==='q'&&t>=H.until)return hQRes();
+  if(H.phase==='qres'&&t>=H.until){if(H.wrongAlive.length)return hRoom();return H.qn>=H.nq?hFinal():hAsk(false)}
+  if(H.phase==='room'&&t>=H.until)return hRoomRes();
+  if(H.phase==='roomres'&&t>=H.until){if(!H.players.some(p=>p.alive)||H.qn>=H.nq)return hFinal();return hAsk(false)}
+  if(H.phase==='finalintro'&&t>=H.until)return hAsk(true);
+  if(H.phase==='final'&&t>=H.until)return hFinalRes();
+  if(ch||t-hLastPub>4000)hPub()}
+function hStart(){const ps=active();if(ps.length<2){alert('لازم لاعبين اثنين على الأقل');return}
+  H.players=ps;ps.forEach(p=>{p.alive=true;p.score=0});H.qn=0;H.pos={};H.winner=null;H.lastCh=null;hAsk(false)}
+function hLobby(){H.phase='lobby';hPub()}
+function hSet(v){H.nq=Number(v);hPub()}
+function hKick(pid){const p=H.players.find(x=>x.pid===pid);if(!p||!confirm('طرد '+p.name+'؟'))return;H.players=H.players.filter(x=>x.pid!==pid);if(pid!==myPid)H.kicked.push(pid);hPub()}
+function hJoin(){const n=(document.getElementById('hn').value||'').trim();if(!n)return;localStorage.setItem(CFG.pref+'name',n);myName=n;hostMsg({t:'join',name:n,pid:myPid,key:myKey})}
+function copyLink(){const l=DIR+'murder.html?r='+ROOM;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>{const b=document.getElementById('cpy');if(b)b.textContent='تم النسخ ✔'}).catch(()=>prompt('انسخ الرابط:',l))}
+
+// ================= PLAYER =================
+let lastMsg=0,joinAt=0;
+function playerStart(room){
+  ROOM=room;myPid=sessionStorage.getItem(CFG.pref+'pid')||('p'+rid());myKey=sessionStorage.getItem(CFG.pref+'key')||rid();
+  sessionStorage.setItem(CFG.pref+'pid',myPid);sessionStorage.setItem(CFG.pref+'key',myKey);
+  myName=localStorage.getItem(CFG.pref+'name')||'';joined=sessionStorage.getItem(CFG.pref+'j_'+room)==='1'&&!!myName;watching=!joined&&sessionStorage.getItem(CFG.pref+'w_'+room)==='1';
+  setNet('connecting');mq=conn();
+  mq.on('connect',()=>{setNet('ok');mq.subscribe(TOP(room)+'/state',{qos:0});if(joined)sendUp({t:'join',name:myName})});
+  mq.on('reconnect',()=>setNet('connecting'));mq.on('offline',()=>setNet('bad'));mq.on('error',()=>{});
+  mq.on('message',(t,b)=>{let m;try{m=JSON.parse(b.toString())}catch(e){return}lastMsg=Date.now();if(t.endsWith('/state')){if((m.phase==='q'||m.phase==='final')&&S&&S.qn===m.qn&&S.my&&S.my[myPid]!=null)m.my={[myPid]:S.my[myPid]};onState(m)}});
+  joinAt=Date.now();
+  setInterval(()=>{if(joined)sendUp({t:'hb'});if(joined&&S&&!S.players.some(p=>p.pid===myPid)&&Date.now()-joinAt>4000){joinAt=Date.now();sendUp({t:'join',name:myName})}
+    if(net==='ok'&&(joined||watching)&&Date.now()-Math.max(lastMsg,joinAt)>15000)setNet('nohost');else if(net==='nohost'&&Date.now()-lastMsg<15000)setNet('ok')},4000);
+  render();
+}
+// remember my own pick locally (others' picks are hidden until the reveal)
+const _answer=answer;answer=function(k){if(S){S.my=Object.assign({},S.my,{[myPid]:k});window._lh=null;render()}_answer(k)};
+function pJoin(){const n=(document.getElementById('nm').value||'').trim().slice(0,16);if(!n)return;myName=n;localStorage.setItem(CFG.pref+'name',n);joined=true;watching=false;joinAt=Date.now();sessionStorage.setItem(CFG.pref+'j_'+ROOM,'1');sessionStorage.removeItem(CFG.pref+'w_'+ROOM);ac();sendUp({t:'join',name:n});window._lh=null;render()}
+function pWatch(){watching=true;sessionStorage.setItem(CFG.pref+'w_'+ROOM,'1');window._lh=null;render()}
+function pPlay(){watching=false;sessionStorage.removeItem(CFG.pref+'w_'+ROOM);window._lh=null;$app.innerHTML=joinHTML()}
+
+const newCode=()=>String(1000000000+Math.floor(Math.random()*9000000000));
+function landing(){const last=localStorage.getItem(CFG.pref+'last');
+  $app.innerHTML=`<div class="card center" style="max-width:480px;margin:20px auto"><div class="big">🔪</div><h2>غرفة الإعدام</h2><p class="mut">جاوب صح… ولا تروح لغرفة الإعدام 😈</p>
+    <button class="btn red" onclick="hostStart(newCode(),true)">👑 أنا المضيف — أنشئ لعبة</button>
+    ${last?`<div style="height:8px"></div><button class="btn sec" onclick="hostStart('${esc(last)}',false)">↩ ارجع للعبتك (كود ${esc(last)})</button>`:''}
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p class="mut">عندك كود؟</p><input id="code" inputmode="numeric" maxlength="10" placeholder="الكود"><div style="height:8px"></div>
+    <button class="btn sec" onclick="const c=document.getElementById('code').value.trim();if(/^\\d{10}$/.test(c))location.href='?r='+c">دخول</button><div style="height:8px"></div>
+    <button class="btn sec sm" onclick="location.href=DIR">🏠 الواجهة الرئيسية</button></div>`}
+if(typeof mqtt==='undefined')$app.innerHTML='<div class="card center">ما قدرنا نحمّل الصفحة، حدّثها.</div>';
+else if(P.get('host'))hostStart(P.get('host'),false);
+else if(P.get('r'))playerStart(P.get('r'));
+else if(P.get('new'))hostStart(newCode(),true);
+else landing();
+</script>
+</body>
+</html>
